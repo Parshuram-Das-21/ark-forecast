@@ -1,0 +1,64 @@
+# IMPLEMENTATION LOG
+
+## 2026-03-30
+- Created initial SvelteKit/Tailwind project scaffold and configuration files.
+- Added theme token system with light/dark CSS variables.
+- Added typed domain models and mock JSON data sources.
+- Added mock repositories and a first-pass intelligent search service.
+- Built shared app shell, sidebar, theme toggle, header search, and reusable card components.
+- Implemented initial route set:
+  - dashboard
+  - properties list/add/detail
+  - map
+  - alerts search/notifications/settings
+  - reports damage/request
+  - actions
+  - users list/add
+  - profile
+  - login/signup
+- Downloaded a portable Node.js `v22.22.1` toolchain into `D:\ArkDashboard-30-03-2026\tools`.
+- Installed dependencies with the local workspace Node.js runtime.
+- Resolved Svelte/SvelteKit version mismatch and layout typing issue.
+- Verified:
+  - `npm run check` passes with `0 errors` and `0 warnings`
+  - `npm run build` succeeds
+  - local dev server listens on `http://127.0.0.1:4173`
+
+## 2026-04-01
+- Prepared the secure two-database backend foundation:
+  - weather engine DB remains the upstream source DB
+  - Ark dashboard DB is defined as a separate customer-facing DB
+- Added Ark DB design and flow documentation:
+  - `DATA_FLOW.md`
+  - `ARK_DASHBOARD_DB_SCHEMA.md`
+  - `FIELD_OWNERSHIP_MATRIX.md`
+  - `SYNC_STRATEGY.md`
+  - `DB_SETUP.md`
+- Added the Ark dashboard SQL schema:
+  - `db/ark_dashboard.sql`
+- Added server-only datasource configuration and MySQL pool scaffolding.
+- Added server-only repository selection so the app can safely run in `mock` or `mysql` mode.
+- Refactored API routes to use the server-only repository layer.
+- Implemented the first Ark SQL-backed read repositories for:
+  - dashboard metrics
+  - at-risk properties
+  - properties list/detail
+  - alerts
+  - users
+- Added the weather engine reader repository for:
+  - convertible customers
+  - weather-engine properties
+  - weather-engine events
+- Added secure Ark onboarding/import service for converted customers:
+  - single customer import
+  - batch customer import
+  - `sync_runs` logging
+  - Ark upsert logic for customers, users, properties, and property event history
+- Added protected internal onboarding API:
+  - preview mode
+  - single import mode
+  - batch import mode
+  - guarded by `ARK_SYNC_API_KEY`
+- Verified after backend foundation changes:
+  - `npm run check` passes with `0 errors` and `0 warnings`
+  - `npm run build` succeeds

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "request-1",
+    "requestType": "Request Site Visit",
+    "propertyId": "prop-2",
+    "requestedBy": "user-jane",
+    "status": "Submitted",
+    "notes": "Need visual inspection after recent wind exposure.",
+    "createdAt": "2026-01-19T10:00:00Z"
+  }
+]

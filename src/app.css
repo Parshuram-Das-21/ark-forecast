@@ -1,0 +1,207 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Inter';
+  src:
+    local('Inter Variable'),
+    local('Inter'),
+    url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  color-scheme: light;
+  --color-bg: #edf1f7;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-border: #dce4ef;
+  --color-text: #243040;
+  --color-muted: #8f9aac;
+  --color-accent: #2c7df7;
+  --color-success: #35c98b;
+  --color-warning: #ffc54f;
+  --color-danger: #ff6835;
+  --sidebar-start: #222c3c;
+  --sidebar-end: #222c3c;
+  --sidebar-text: #f4f7fb;
+  --sidebar-muted: #9aa7ba;
+  --topbar-bg: #ffffff;
+  --card-blue: #2c7df7;
+  --card-cyan: #19c5f4;
+  --card-orange: #ff6736;
+  --panel-dark: #2b3547;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-bg: #192029;
+  --color-surface: #283345;
+  --color-surface-elevated: #2a3547;
+  --color-border: #364155;
+  --color-text: #f4f7fb;
+  --color-muted: #95a3b8;
+  --color-accent: #2c7df7;
+  --color-success: #35c98b;
+  --color-warning: #ffc54f;
+  --color-danger: #ff6835;
+  --sidebar-start: #202a38;
+  --sidebar-end: #202a38;
+  --sidebar-text: #eff4fb;
+  --sidebar-muted: #93a0b2;
+  --topbar-bg: #202a38;
+  --card-blue: #2c7df7;
+  --card-cyan: #19c5f4;
+  --card-orange: #ff6736;
+  --panel-dark: #2a3547;
+}
+
+html,
+body {
+  @apply m-0 min-h-full bg-bg font-sans text-text;
+  font-family: 'Inter', 'Segoe UI', Arial, Helvetica, sans-serif;
+}
+
+html {
+  font-size: 16px;
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-image: none;
+  font-size: clamp(15px, 14.4px + 0.22vw, 16px);
+  line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+input,
+select,
+textarea,
+button {
+  -webkit-tap-highlight-color: transparent;
+  font-size: inherit;
+  font-family: 'Inter', 'Segoe UI', Arial, Helvetica, sans-serif;
+}
+
+.app-page-title {
+  font-size: clamp(1.375rem, 1.18rem + 0.82vw, 1.5rem);
+  line-height: 1.12;
+}
+
+.app-section-title {
+  font-size: clamp(1rem, 0.92rem + 0.42vw, 1.125rem);
+  line-height: 1.18;
+}
+
+.app-body-text,
+.app-form-label,
+.app-button-text,
+.app-table-head,
+.app-table-cell {
+  font-size: clamp(0.9375rem, 0.89rem + 0.2vw, 1rem);
+}
+
+.app-meta-text,
+.app-caption-text {
+  font-size: clamp(0.8125rem, 0.775rem + 0.16vw, 0.875rem);
+}
+
+button,
+a.inline-flex,
+a.action-icon,
+a.pagination-button,
+a.modal-primary,
+a.modal-secondary,
+button.action-icon,
+button.pagination-button,
+button.modal-primary,
+button.modal-secondary {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+  will-change: transform;
+}
+
+button:hover:not(:disabled),
+a.inline-flex:hover,
+a.action-icon:hover,
+a.pagination-button:hover,
+a.modal-primary:hover,
+a.modal-secondary:hover,
+button.action-icon:hover:not(:disabled),
+button.pagination-button:hover:not(:disabled),
+button.modal-primary:hover:not(:disabled),
+button.modal-secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.02);
+}
+
+button:active:not(:disabled),
+a.inline-flex:active,
+a.action-icon:active,
+a.pagination-button:active,
+a.modal-primary:active,
+a.modal-secondary:active,
+button.action-icon:active:not(:disabled),
+button.pagination-button:active:not(:disabled),
+button.modal-primary:active:not(:disabled),
+button.modal-secondary:active:not(:disabled) {
+  transform: translateY(0);
+  filter: brightness(0.98);
+}
+
+input,
+select,
+textarea {
+  color-scheme: light;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  caret-color: var(--color-text);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+:root.dark input,
+:root.dark select,
+:root.dark textarea {
+  color-scheme: dark;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+:root.dark select option,
+:root.dark select optgroup {
+  color-scheme: dark;
+  color: var(--color-text);
+  background-color: var(--color-surface-elevated);
+}
+
+:root.dark input:focus,
+:root.dark select:focus,
+:root.dark textarea:focus {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+.panel {
+  @apply rounded-[6px] border border-border bg-surface shadow-none;
+}
+
+.eyebrow {
+  @apply text-[10px] font-semibold uppercase tracking-[0.16em] text-muted;
+}

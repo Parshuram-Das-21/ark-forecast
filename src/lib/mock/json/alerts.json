@@ -1,0 +1,46 @@
+[
+  {
+    "id": "alert-1",
+    "propertyId": "prop-2",
+    "propertyName": "Metro Jaykar Apartments",
+    "type": "wind",
+    "city": "Winston Salem",
+    "state": "NC",
+    "occurredAt": "2026-01-18T15:00:00Z",
+    "summary": "Severe thunderstorm warning with damaging wind exposure.",
+    "severity": "High"
+  },
+  {
+    "id": "alert-2",
+    "propertyId": "prop-3",
+    "propertyName": "Tech Center I",
+    "type": "blizzard",
+    "city": "Colorado Springs",
+    "state": "CO",
+    "occurredAt": "2026-01-10T09:00:00Z",
+    "summary": "Moderate snow and blowing snow affecting site access.",
+    "severity": "Moderate"
+  },
+  {
+    "id": "alert-3",
+    "propertyId": "prop-1",
+    "propertyName": "Green Garden Apartments",
+    "type": "hail",
+    "city": "McKinney",
+    "state": "TX",
+    "occurredAt": "2025-09-09T16:00:00Z",
+    "summary": "Moderate hail warning with 0.7 inch recorded impact.",
+    "severity": "Moderate"
+  },
+  {
+    "id": "alert-4",
+    "propertyId": "prop-4",
+    "propertyName": "Dominican Point",
+    "type": "heat",
+    "city": "Las Vegas",
+    "state": "NV",
+    "occurredAt": "2025-05-31T05:00:00Z",
+    "summary": "Dangerously hot conditions with prolonged heat exposure.",
+    "severity": "Critical"
+  }
+]

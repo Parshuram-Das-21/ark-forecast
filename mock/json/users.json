@@ -1,0 +1,22 @@
+[
+  {
+    "id": "user-jane",
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "email": "janedoe@company.com",
+    "phone": "(415) 864-5966",
+    "title": "Company Manager",
+    "role": "Admin",
+    "status": "Active"
+  },
+  {
+    "id": "user-max",
+    "firstName": "Max",
+    "lastName": "Conner",
+    "email": "max@company.com",
+    "phone": "(972) 555-0142",
+    "title": "Regional Analyst",
+    "role": "Employee",
+    "status": "Invited"
+  }
+]

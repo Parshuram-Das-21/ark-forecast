@@ -1,0 +1,32 @@
+# Environment / secrets
+/.env
+/.env.*
+!/.env.example
+
+# Dependencies / build output
+/node_modules/
+/.svelte-kit/
+/dist/
+/build/
+
+# Local database/runtime artifacts
+/.dbdata/
+/db/
+/.logs/
+*.sqlite
+*.sqlite3
+
+# Local uploaded/runtime files
+/static/uploads/
+
+# Local tools/binaries
+/tools/
+
+# Logs / temp files
+/*.log
+/*.out
+/*.err
+/.tmp-*
+
+# Local previews / scratch
+/.design-previews/
