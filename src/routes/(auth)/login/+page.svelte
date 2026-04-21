@@ -1,24 +1,85 @@
-<svelte:head>
-  <title>Login | Ark Dashboard</title>
-</svelte:head>
-
 <script lang="ts">
-  export let form;
+  import TextField from '$lib/components/auth/TextField.svelte';
+  import PasswordField from '$lib/components/auth/PasswordField.svelte';
+
+  export let data: { rememberedEmail: string; approved: boolean; resetOk: boolean };
+  export let form: { errors?: Record<string, string>; values?: { email: string } } | null = null;
+
+  let email = form?.values?.email ?? data.rememberedEmail ?? '';
+  let password = '';
+  let rememberMe = Boolean(data.rememberedEmail);
+
+  $: errors = form?.errors ?? {};
 </script>
 
-<div class="flex min-h-screen items-center justify-center px-4 py-8">
-  <section class="panel w-full max-w-[520px] p-8">
-    <p class="eyebrow">Ark Dashboard</p>
-    <h1 class="mt-3 font-display text-4xl font-bold text-text">Sign in</h1>
-    <p class="mt-2 text-sm text-muted">Sign in with a real Ark user account to test customer-scoped dashboard data.</p>
-    <form method="POST" class="mt-8 space-y-4">
-      <input name="email" value={form?.values?.email ?? ''} class="w-full rounded-[18px] border border-border bg-surface-elevated px-4 py-3 text-sm" placeholder="Email" />
-      <input name="password" type="password" class="w-full rounded-[18px] border border-border bg-surface-elevated px-4 py-3 text-sm" placeholder="Password" />
-      {#if form?.error}
-        <p class="rounded-[14px] border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-[#dc2626]">{form.error}</p>
-      {/if}
-      <button type="submit" class="block w-full rounded-full bg-accent px-5 py-3 text-center text-sm font-semibold text-white">Sign In</button>
-      <p class="text-sm text-muted">Need an account? <a href="/signup" class="font-semibold text-accent">Request access</a></p>
-    </form>
-  </section>
-</div>
+<svelte:head>
+  <title>Sign in · ArkForecast</title>
+</svelte:head>
+
+<section>
+  <p class="eyebrow">Welcome back</p>
+  <h1 class="mt-2 font-display text-3xl font-semibold text-text">Sign in to ArkForecast</h1>
+  <p class="mt-2 text-sm text-muted">Monitor your portfolio before the storm hits.</p>
+
+  {#if data.approved}
+    <p class="mt-5 rounded-[12px] border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
+      Your account has been approved. Please sign in.
+    </p>
+  {/if}
+  {#if data.resetOk}
+    <p class="mt-5 rounded-[12px] border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
+      Password updated. Please sign in with your new password.
+    </p>
+  {/if}
+
+  <form method="POST" class="mt-6 space-y-4" novalidate>
+    <TextField
+      name="email"
+      label="Work email"
+      type="email"
+      bind:value={email}
+      autocomplete="username"
+      inputmode="email"
+      error={errors.email}
+    />
+    <PasswordField
+      name="password"
+      label="Password"
+      autocomplete="current-password"
+      bind:value={password}
+      error={errors.password}
+    />
+
+    <div class="flex items-center justify-between pt-1">
+      <label class="flex items-center gap-2 text-xs text-text">
+        <input
+          type="checkbox"
+          name="rememberMe"
+          bind:checked={rememberMe}
+          class="h-4 w-4 rounded border-border text-accent focus:ring-accent"
+        />
+        Remember me
+      </label>
+      <a href="/forgot-password" class="text-xs font-semibold text-accent hover:underline">Forgot password?</a>
+    </div>
+
+    <button
+      type="submit"
+      class="w-full rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+      disabled={!email || !password}
+    >
+      Sign in
+    </button>
+
+    {#if errors._}
+      <p class="rounded-[12px] border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-danger" role="alert">
+        {errors._}
+      </p>
+    {/if}
+  </form>
+
+  <p class="mt-6 text-sm text-muted">
+    Don't have an account?
+    <a href="/signup" class="font-semibold text-accent">Request access</a>
+  </p>
+</section>
