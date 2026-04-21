@@ -1,37 +1,100 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { authenticateUser } from '$lib/server/auth/authService';
 import { createUserSession } from '$lib/server/auth/session';
+import { loginSchema, flattenZodErrors } from '$lib/auth/validation';
 
-export const load = async ({ locals }) => {
-  if (locals.session) {
-    throw redirect(303, '/dashboard');
-  }
+const REMEMBER_EMAIL_COOKIE = 'ark_last_email';
 
-  return {};
+export const load = async ({ locals, cookies, url }) => {
+  if (locals.session) throw redirect(303, '/dashboard');
+  return {
+    rememberedEmail: cookies.get(REMEMBER_EMAIL_COOKIE) ?? '',
+    approved: url.searchParams.get('approved') === '1',
+    resetOk: url.searchParams.get('reset') === '1'
+  };
 };
 
 export const actions = {
-  default: async ({ request, cookies }) => {
+  default: async ({ request, cookies, getClientAddress }) => {
     const form = await request.formData();
-    const email = String(form.get('email') ?? '').trim();
-    const password = String(form.get('password') ?? '');
-
-    if (!email || !password) {
+    const parsed = loginSchema.safeParse({
+      email: form.get('email'),
+      password: form.get('password'),
+      rememberMe: form.get('rememberMe')
+    });
+    if (!parsed.success) {
       return fail(400, {
-        error: 'Email and password are required.',
-        values: { email }
+        errors: flattenZodErrors(parsed.error),
+        values: { email: String(form.get('email') ?? '') }
       });
     }
 
-    const result = await authenticateUser(email, password);
-    if (!result) {
+    const result = await authenticateUser(parsed.data.email, parsed.data.password, {
+      ip: getClientAddress(),
+      userAgent: request.headers.get('user-agent') ?? undefined
+    });
+
+    if (result.ok) {
+      if (parsed.data.rememberMe) {
+        cookies.set(REMEMBER_EMAIL_COOKIE, parsed.data.email, {
+          path: '/',
+          httpOnly: true,
+          sameSite: 'lax',
+          secure: process.env.NODE_ENV === 'production',
+          maxAge: 60 * 60 * 24 * 30
+        });
+      } else {
+        cookies.delete(REMEMBER_EMAIL_COOKIE, { path: '/' });
+      }
+      await createUserSession(cookies, result.userId);
+      throw redirect(303, '/dashboard');
+    }
+
+    // Pending verification — surface a one-click link back into the flow
+    // using a fresh short-lived handle bound to the authenticated user id.
+    if (result.reason === 'pending_verification') {
+      // We don't know the userId directly on failure; look it up via the
+      // email we already authenticated. The authService returns the reason
+      // but not the id, so redirect through a gentle message instead.
       return fail(400, {
-        error: 'Invalid credentials or account not activated yet.',
-        values: { email }
+        errors: {
+          _: 'Your email is not verified yet. Check your inbox for the 6-digit code.'
+        },
+        values: { email: parsed.data.email }
       });
     }
 
-    await createUserSession(cookies, result.userId);
-    throw redirect(303, '/dashboard');
+    if (result.reason === 'pending_approval') {
+      return fail(400, {
+        errors: {
+          _: 'Your account is awaiting ArkForecast review. We will email you once approved.'
+        },
+        values: { email: parsed.data.email }
+      });
+    }
+
+    if (result.reason === 'locked') {
+      return fail(429, {
+        errors: {
+          _: 'Too many failed attempts. Please wait a few minutes and try again, or reset your password.'
+        },
+        values: { email: parsed.data.email }
+      });
+    }
+
+    if (result.reason === 'rejected' || result.reason === 'disabled') {
+      return fail(400, {
+        errors: {
+          _: 'This account is not active. Contact support@arkforecast.com if you think this is wrong.'
+        },
+        values: { email: parsed.data.email }
+      });
+    }
+
+    // invalid_credentials (includes user-not-found to prevent enumeration)
+    return fail(400, {
+      errors: { _: 'Invalid email or password.' },
+      values: { email: parsed.data.email }
+    });
   }
 };

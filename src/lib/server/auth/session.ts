@@ -16,18 +16,29 @@ export interface AuthSessionUser {
   title: string;
   avatarUrl: string;
   role: 'Admin' | 'Employee';
+  mfaPassed: boolean;
 }
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
+
+const isProd = process.env.NODE_ENV === 'production';
 
 const cookieOptions = {
   path: '/',
   httpOnly: true,
   sameSite: 'lax' as const,
-  secure: false
+  secure: isProd
 };
 
-export const createUserSession = async (cookies: Cookies, userId: number): Promise<void> => {
+export interface CreateSessionOptions {
+  mfaPassed?: boolean;
+}
+
+export const createUserSession = async (
+  cookies: Cookies,
+  userId: number,
+  opts: CreateSessionOptions = {}
+): Promise<void> => {
   const token = randomBytes(32).toString('hex');
   const tokenHash = hashToken(token);
   const pool = getArkDashboardPool();
@@ -38,10 +49,11 @@ export const createUserSession = async (cookies: Cookies, userId: number): Promi
       INSERT INTO auth_sessions (
         user_id,
         session_token_hash,
+        mfa_passed,
         expires_at
-      ) VALUES (?, ?, ?)
+      ) VALUES (?, ?, ?, ?)
     `,
-    [userId, tokenHash, expiresAt]
+    [userId, tokenHash, opts.mfaPassed ? 1 : 0, expiresAt]
   );
 
   cookies.set(SESSION_COOKIE_NAME, token, {
@@ -60,6 +72,14 @@ export const destroyUserSession = async (cookies: Cookies): Promise<void> => {
   cookies.delete(SESSION_COOKIE_NAME, cookieOptions);
 };
 
+/**
+ * Revoke every session for a user — use on password change / reset.
+ */
+export const revokeAllUserSessions = async (userId: number): Promise<void> => {
+  const pool = getArkDashboardPool();
+  await pool.query(`DELETE FROM auth_sessions WHERE user_id = ?`, [userId]);
+};
+
 export const readUserSession = async (event: RequestEvent): Promise<AuthSessionUser | null> => {
   const token = event.cookies.get(SESSION_COOKIE_NAME);
   if (!token) return null;
@@ -68,6 +88,7 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
   const [rows] = await pool.query<
     (RowDataPacket & {
       sessionId: number;
+      mfaPassed: number;
       userId: number;
       customerId: number;
       email: string;
@@ -82,6 +103,7 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
     `
       SELECT
         s.id AS sessionId,
+        s.mfa_passed AS mfaPassed,
         u.id AS userId,
         u.customer_id AS customerId,
         u.email,
@@ -95,7 +117,7 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
       INNER JOIN users u ON u.id = s.user_id
       WHERE s.session_token_hash = ?
         AND s.expires_at > UTC_TIMESTAMP()
-        AND u.status <> 'disabled'
+        AND u.status = 'active'
       LIMIT 1
     `,
     [hashToken(token)]
@@ -119,6 +141,7 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
     lastName: row.lastName ?? '',
     title: row.title ?? 'Company Manager',
     avatarUrl: row.avatarUrl ?? '',
-    role: row.role
+    role: row.role,
+    mfaPassed: Boolean(row.mfaPassed)
   };
 };
