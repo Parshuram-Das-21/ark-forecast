@@ -4,7 +4,9 @@ import {
   consumeEmailVerifyOtp,
   decodeSignupHandle,
   encodeSignupHandle,
-  issueEmailVerifyOtp
+  getLatestEmailOtpIssuedAt,
+  issueEmailVerifyOtp,
+  EMAIL_OTP_RESEND_COOLDOWN_MS
 } from '$lib/server/auth/tokenService';
 import {
   completeEmailVerification,
@@ -80,6 +82,19 @@ export const actions = {
       // Nothing to resend — redirect downstream.
       throw redirect(303, `/signup/pending?h=${encodeURIComponent(encodeSignupHandle(userId))}`);
     }
+
+    // Server-side cooldown — prevents bypassing the client countdown.
+    const lastIssuedAt = await getLatestEmailOtpIssuedAt(userId);
+    if (lastIssuedAt) {
+      const waitMs = EMAIL_OTP_RESEND_COOLDOWN_MS - (Date.now() - lastIssuedAt.getTime());
+      if (waitMs > 0) {
+        return fail(429, {
+          error: `Please wait ${Math.ceil(waitMs / 1000)}s before requesting another code.`,
+          cooldownMs: waitMs
+        });
+      }
+    }
+
     const code = await issueEmailVerifyOtp(userId);
     await getEmailService().send({ ...renderVerificationEmail(status.firstName, code), to: status.email });
     return { resent: true };

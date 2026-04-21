@@ -38,6 +38,9 @@
         bind:value
         {autocomplete}
         {required}
+        on:input
+        on:blur
+        on:focus
         class="w-full rounded-[12px] border border-border bg-surface-elevated px-3.5 py-2.5 pr-11 text-sm outline-none ring-accent/30 focus:border-accent focus:ring-2"
         aria-invalid={Boolean(error)}
       />
@@ -49,6 +52,9 @@
         bind:value
         {autocomplete}
         {required}
+        on:input
+        on:blur
+        on:focus
         class="w-full rounded-[12px] border border-border bg-surface-elevated px-3.5 py-2.5 pr-11 text-sm outline-none ring-accent/30 focus:border-accent focus:ring-2"
         aria-invalid={Boolean(error)}
       />

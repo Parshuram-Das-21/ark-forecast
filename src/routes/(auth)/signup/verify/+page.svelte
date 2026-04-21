@@ -4,15 +4,18 @@
   import OtpInput from '$lib/components/auth/OtpInput.svelte';
 
   export let data: { email: string; firstName: string; handle: string | null; resent: boolean };
-  export let form: { error?: string; resent?: boolean } | null = null;
+  export let form: { error?: string; resent?: boolean; cooldownMs?: number } | null = null;
 
   let code = '';
-  let cooldown = data.resent ? 30 : 0;
+  // Always start with a 30s cooldown — the OTP was just sent either by
+  // signup or by a prior resend, so immediate re-requests are noise.
+  let cooldown = 30;
   let timer: ReturnType<typeof setInterval> | null = null;
 
   const startCooldown = (seconds: number) => {
-    cooldown = seconds;
+    cooldown = Math.max(0, Math.ceil(seconds));
     if (timer) clearInterval(timer);
+    if (cooldown <= 0) return;
     timer = setInterval(() => {
       cooldown -= 1;
       if (cooldown <= 0 && timer) {
@@ -22,15 +25,16 @@
     }, 1000);
   };
 
-  onMount(() => {
-    if (cooldown > 0) startCooldown(cooldown);
-  });
+  onMount(() => startCooldown(cooldown));
 
   onDestroy(() => {
     if (timer) clearInterval(timer);
   });
 
+  // After a successful resend, restart. After a server-denied resend,
+  // honor the cooldown the server reported.
   $: if (form?.resent) startCooldown(30);
+  $: if (form?.cooldownMs && form.cooldownMs > 0) startCooldown(form.cooldownMs / 1000);
 </script>
 
 <svelte:head>

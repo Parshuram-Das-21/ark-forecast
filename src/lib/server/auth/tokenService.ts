@@ -7,6 +7,7 @@ export type TokenPurpose = 'email_verify' | 'password_reset';
 const EMAIL_OTP_TTL_MS = 10 * 60 * 1000; // 10 min
 const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000; // 15 min
 const MAX_OTP_ATTEMPTS = 5;
+export const EMAIL_OTP_RESEND_COOLDOWN_MS = 30 * 1000; // 30 s
 
 interface TokenRow extends RowDataPacket {
   id: number;
@@ -258,6 +259,22 @@ export const decodeSignupHandle = (handle: string, maxAgeMs = 60 * 60 * 1000): n
   if (!Number.isFinite(userId) || !Number.isFinite(issuedAt)) return null;
   if (Date.now() - issuedAt > maxAgeMs) return null;
   return userId;
+};
+
+/**
+ * Most recent email_verify token issue time for a user (null if none).
+ * Used to enforce a resend cooldown on the server.
+ */
+export const getLatestEmailOtpIssuedAt = async (userId: number): Promise<Date | null> => {
+  const pool = getArkDashboardPool();
+  const [rows] = await pool.query<(RowDataPacket & { createdAt: Date })[]>(
+    `SELECT created_at AS createdAt
+       FROM auth_tokens
+       WHERE user_id = ? AND purpose = 'email_verify'
+       ORDER BY id DESC LIMIT 1`,
+    [userId]
+  );
+  return rows[0]?.createdAt ?? null;
 };
 
 // --- utility: best-effort sweep of expired tokens (call from a cron or on demand) ---

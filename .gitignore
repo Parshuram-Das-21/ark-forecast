@@ -30,3 +30,4 @@
 
 # Local previews / scratch
 /.design-previews/
+.DS_Store
