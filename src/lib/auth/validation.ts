@@ -84,11 +84,10 @@ export type SignupInput = z.infer<typeof signupSchema>;
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email('Enter a valid email').max(255),
   password: z.string().min(1, 'Enter your password').max(200),
-  rememberMe: z
-    .union([z.boolean(), z.string()])
-    .transform((v) => v === true || v === 'true' || v === 'on')
-    .optional()
-    .default(false)
+  // HTML unchecked checkboxes don't submit a value, so FormData.get() returns
+  // null. Accept anything and normalize — truthy boolean / "true" / "on"
+  // become true, everything else (including null / undefined / "") is false.
+  rememberMe: z.any().transform((v) => v === true || v === 'true' || v === 'on')
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

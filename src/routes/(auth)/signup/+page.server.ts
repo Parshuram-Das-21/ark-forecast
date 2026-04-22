@@ -11,7 +11,7 @@ import {
 const ADMIN_NOTIFY_EMAIL = process.env.ARK_ADMIN_NOTIFY_EMAIL || 'admins@arkforecast.com';
 
 export const load = async ({ locals }) => {
-  if (locals.session) throw redirect(303, '/dashboard');
+  if (locals.session?.mfaPassed) throw redirect(303, '/dashboard');
   return {};
 };
 

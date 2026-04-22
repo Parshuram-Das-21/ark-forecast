@@ -12,6 +12,7 @@ declare global {
         avatarUrl: string;
         role: 'Admin' | 'Employee';
         mfaPassed: boolean;
+        mfaEnrolled: boolean;
       } | null;
     }
 

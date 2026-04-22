@@ -1,16 +1,20 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { authenticateUser } from '$lib/server/auth/authService';
+import { authenticateUser, getUserRowById } from '$lib/server/auth/authService';
 import { createUserSession } from '$lib/server/auth/session';
 import { loginSchema, flattenZodErrors } from '$lib/auth/validation';
 
 const REMEMBER_EMAIL_COOKIE = 'ark_last_email';
 
 export const load = async ({ locals, cookies, url }) => {
-  if (locals.session) throw redirect(303, '/dashboard');
+  // Fully-authed users skip the form entirely. Partial sessions (password
+  // ok but MFA pending) may still reach /login if they follow a stale tab;
+  // the hook will forward them to the correct MFA step.
+  if (locals.session?.mfaPassed) throw redirect(303, '/dashboard');
   return {
     rememberedEmail: cookies.get(REMEMBER_EMAIL_COOKIE) ?? '',
     approved: url.searchParams.get('approved') === '1',
-    resetOk: url.searchParams.get('reset') === '1'
+    resetOk: url.searchParams.get('reset') === '1',
+    locked: url.searchParams.get('locked') === '1'
   };
 };
 
@@ -20,7 +24,9 @@ export const actions = {
     const parsed = loginSchema.safeParse({
       email: form.get('email'),
       password: form.get('password'),
-      rememberMe: form.get('rememberMe')
+      // form.get returns null for unchecked checkboxes — pass through, the
+      // schema normalizes anything falsy into false.
+      rememberMe: form.get('rememberMe') ?? false
     });
     if (!parsed.success) {
       return fail(400, {
@@ -46,8 +52,15 @@ export const actions = {
       } else {
         cookies.delete(REMEMBER_EMAIL_COOKIE, { path: '/' });
       }
-      await createUserSession(cookies, result.userId);
-      throw redirect(303, '/dashboard');
+
+      // Issue a partial session (mfa_passed=0). Hooks.server.ts will gate
+      // access everywhere until MFA is cleared.
+      await createUserSession(cookies, result.userId, { mfaPassed: false });
+
+      // First-login-after-approval users must enroll MFA before anything else.
+      const user = await getUserRowById(result.userId);
+      const needsEnrollment = !user?.mfaEnrolled;
+      throw redirect(303, needsEnrollment ? '/account/mfa/setup' : '/login/mfa');
     }
 
     // Pending verification — surface a one-click link back into the flow
@@ -76,7 +89,7 @@ export const actions = {
     if (result.reason === 'locked') {
       return fail(429, {
         errors: {
-          _: 'Too many failed attempts. Please wait a few minutes and try again, or reset your password.'
+          _: 'Too many failed attempts. Please wait a few minutes and try again.'
         },
         values: { email: parsed.data.email }
       });

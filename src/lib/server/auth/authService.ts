@@ -26,6 +26,7 @@ interface AuthUserRow extends RowDataPacket {
   failedLoginCount: number;
   lockedUntil: Date | null;
   role: 'Admin' | 'Employee';
+  mfaEnrolled: number;
 }
 
 const MAX_FAILED_LOGINS = 5;
@@ -47,7 +48,8 @@ const getUserRowByEmail = async (email: string): Promise<AuthUserRow | null> => 
         status,
         failed_login_count AS failedLoginCount,
         locked_until AS lockedUntil,
-        role
+        role,
+        mfa_enrolled AS mfaEnrolled
       FROM users
       WHERE LOWER(email) = LOWER(?)
       LIMIT 1`,
@@ -69,7 +71,8 @@ export const getUserRowById = async (userId: number): Promise<AuthUserRow | null
         status,
         failed_login_count AS failedLoginCount,
         locked_until AS lockedUntil,
-        role
+        role,
+        mfa_enrolled AS mfaEnrolled
       FROM users
       WHERE id = ?
       LIMIT 1`,
@@ -121,6 +124,41 @@ const clearFailures = async (userId: number): Promise<void> => {
     `UPDATE users SET failed_login_count = 0, locked_until = NULL WHERE id = ?`,
     [userId]
   );
+};
+
+// Exposed for MFA challenge — same semantics as password failures
+// (5 strikes in a rolling 15-min window → 15-min lock).
+export const incrementAuthFailures = async (userId: number): Promise<void> => {
+  const pool = getArkDashboardPool();
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await incrementFailures(conn, userId);
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+};
+
+export const clearAuthFailures = clearFailures;
+
+/**
+ * Compare the lockout timestamp in SQL rather than JS — avoids any
+ * Node ↔ MySQL timezone mismatch where mysql2 could hand us a Date
+ * built from a DATETIME column in the wrong offset. The server and DB
+ * always agree on "is this timestamp in the future."
+ */
+export const isUserLocked = async (userId: number): Promise<boolean> => {
+  const pool = getArkDashboardPool();
+  const [rows] = await pool.query<(RowDataPacket & { locked: number })[]>(
+    `SELECT (locked_until IS NOT NULL AND locked_until > CURRENT_TIMESTAMP) AS locked
+       FROM users WHERE id = ? LIMIT 1`,
+    [userId]
+  );
+  return Boolean(rows[0]?.locked);
 };
 
 // --------- Signup ---------
@@ -291,7 +329,7 @@ export const authenticateUser = async (
     return { ok: false, reason: 'invalid_credentials' };
   }
 
-  if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+  if (await isUserLocked(user.id)) {
     await recordLoginAttempt(email, 'locked', user.id, ip, ua);
     return { ok: false, reason: 'locked' };
   }

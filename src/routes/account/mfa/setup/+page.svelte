@@ -1,0 +1,153 @@
+<script lang="ts">
+  import SplitPanelLayout from '$lib/components/auth/SplitPanelLayout.svelte';
+  import OtpInput from '$lib/components/auth/OtpInput.svelte';
+
+  export let data: { email: string; otpauthUri: string; base32Secret: string; qrDataUrl: string };
+  export let form: { error?: string; ok?: boolean; recoveryCodes?: string[] } | null = null;
+
+  let code = '';
+  let codesSaved = false;
+  let copiedSecret = false;
+
+  const copySecret = async () => {
+    try {
+      await navigator.clipboard.writeText(data.base32Secret);
+      copiedSecret = true;
+      setTimeout(() => (copiedSecret = false), 1500);
+    } catch {
+      copiedSecret = false;
+    }
+  };
+
+  const downloadCodes = () => {
+    if (!form?.recoveryCodes) return;
+    const body =
+      'ArkForecast — Recovery codes\n' +
+      '===========================\n\n' +
+      `Generated for: ${data.email}\n` +
+      `Generated at:  ${new Date().toISOString()}\n\n` +
+      'Each code can be used ONCE if you lose access to your authenticator.\n\n' +
+      form.recoveryCodes.map((c, i) => `${String(i + 1).padStart(2, ' ')}.  ${c}`).join('\n') +
+      '\n';
+    const blob = new Blob([body], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'arkforecast-recovery-codes.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+</script>
+
+<svelte:head>
+  <title>Set up two-factor authentication · ArkForecast</title>
+</svelte:head>
+
+<SplitPanelLayout>
+  {#if !form?.ok}
+    <section>
+      <p class="eyebrow">Secure your account</p>
+      <h1 class="mt-2 font-display text-3xl font-semibold text-text">Set up two-factor authentication</h1>
+      <p class="mt-2 text-sm text-muted">
+        ArkForecast requires MFA on every account. Use an authenticator app like 1Password, Authy, Google Authenticator,
+        or Microsoft Authenticator.
+      </p>
+
+      <ol class="mt-6 space-y-6">
+        <li class="flex gap-3">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">1</span>
+          <div class="flex-1">
+            <p class="text-sm font-semibold text-text">Scan this QR code</p>
+            <div class="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <img src={data.qrDataUrl} alt="ArkForecast MFA QR code" class="rounded-[8px] border border-border bg-white p-2" />
+              <div class="text-xs text-muted">
+                <p>Or enter this code manually:</p>
+                <div class="mt-1 flex items-center gap-2">
+                  <code class="select-all rounded bg-bg px-2 py-1 font-mono text-[11px] tracking-wider text-text">{data.base32Secret}</code>
+                  <button type="button" on:click={copySecret} class="text-[11px] font-semibold text-accent hover:underline">
+                    {copiedSecret ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="flex gap-3">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">2</span>
+          <div class="flex-1">
+            <p class="text-sm font-semibold text-text">Enter the 6-digit code your app shows</p>
+            <form method="POST" action="?/confirm" class="mt-4 space-y-3">
+              <OtpInput bind:value={code} />
+              <button
+                type="submit"
+                disabled={code.length !== 6}
+                class="w-full rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Verify and enable
+              </button>
+              {#if form?.error}
+                <p class="rounded-[12px] border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-danger" role="alert">
+                  {form.error}
+                </p>
+              {/if}
+            </form>
+          </div>
+        </li>
+      </ol>
+    </section>
+  {:else}
+    <section>
+      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-success/10 text-success">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <h1 class="mt-5 font-display text-3xl font-semibold text-text">Two-factor authentication enabled</h1>
+      <p class="mt-2 text-sm text-muted">
+        Save these <strong>recovery codes</strong> somewhere safe — a password manager is ideal. Each code can be used <strong>once</strong>
+        to sign in if you lose access to your authenticator. <strong class="text-text">We will never show them again.</strong>
+      </p>
+
+      <div class="mt-6 rounded-[12px] border border-border bg-bg p-4">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-sm text-text">
+          {#each form.recoveryCodes ?? [] as code, i}
+            <div class="flex items-center gap-2">
+              <span class="w-5 text-right text-xs text-muted">{i + 1}.</span>
+              <code class="select-all tracking-wider">{code}</code>
+            </div>
+          {/each}
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button
+          type="button"
+          on:click={downloadCodes}
+          class="rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-text"
+        >
+          Download .txt
+        </button>
+        <button
+          type="button"
+          on:click={() => navigator.clipboard.writeText((form?.recoveryCodes ?? []).join('\n'))}
+          class="rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-text"
+        >
+          Copy all
+        </button>
+      </div>
+
+      <label class="mt-6 flex items-start gap-3 rounded-[12px] border border-border bg-surface-elevated p-3 text-sm">
+        <input type="checkbox" bind:checked={codesSaved} class="mt-0.5 h-4 w-4 rounded border-border text-accent focus:ring-accent" />
+        <span class="text-text">I've saved these recovery codes in a safe place.</span>
+      </label>
+
+      <a
+        href="/dashboard"
+        aria-disabled={!codesSaved}
+        class="mt-4 inline-block w-full rounded-full bg-accent px-5 py-3 text-center text-sm font-semibold text-white"
+        class:pointer-events-none={!codesSaved}
+        class:opacity-50={!codesSaved}
+      >
+        Continue to dashboard
+      </a>
+    </section>
+  {/if}
+</SplitPanelLayout>

@@ -17,6 +17,7 @@ export interface AuthSessionUser {
   avatarUrl: string;
   role: 'Admin' | 'Employee';
   mfaPassed: boolean;
+  mfaEnrolled: boolean;
 }
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -98,6 +99,7 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
       title: string | null;
       avatarUrl: string | null;
       role: 'Admin' | 'Employee';
+      mfaEnrolled: number;
     })[]
   >(
     `
@@ -112,7 +114,8 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
         u.last_name AS lastName,
         u.title,
         u.avatar_url AS avatarUrl,
-        u.role
+        u.role,
+        u.mfa_enrolled AS mfaEnrolled
       FROM auth_sessions s
       INNER JOIN users u ON u.id = s.user_id
       WHERE s.session_token_hash = ?
@@ -142,6 +145,22 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
     title: row.title ?? 'Company Manager',
     avatarUrl: row.avatarUrl ?? '',
     role: row.role,
-    mfaPassed: Boolean(row.mfaPassed)
+    mfaPassed: Boolean(row.mfaPassed),
+    mfaEnrolled: Boolean(row.mfaEnrolled)
   };
+};
+
+/**
+ * Promote the current session to mfa_passed = 1 once the user has
+ * cleared the MFA challenge. Returns true when a session row matched.
+ */
+export const markSessionMfaPassed = async (cookies: Cookies): Promise<boolean> => {
+  const token = cookies.get(SESSION_COOKIE_NAME);
+  if (!token) return false;
+  const pool = getArkDashboardPool();
+  const [res] = await pool.query(
+    `UPDATE auth_sessions SET mfa_passed = 1 WHERE session_token_hash = ?`,
+    [hashToken(token)]
+  );
+  return ((res as { affectedRows?: number }).affectedRows ?? 0) > 0;
 };

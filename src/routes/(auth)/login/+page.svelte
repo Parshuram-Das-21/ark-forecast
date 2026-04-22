@@ -2,7 +2,7 @@
   import TextField from '$lib/components/auth/TextField.svelte';
   import PasswordField from '$lib/components/auth/PasswordField.svelte';
 
-  export let data: { rememberedEmail: string; approved: boolean; resetOk: boolean };
+  export let data: { rememberedEmail: string; approved: boolean; resetOk: boolean; locked: boolean };
   export let form: { errors?: Record<string, string>; values?: { email: string } } | null = null;
 
   let email = form?.values?.email ?? data.rememberedEmail ?? '';
@@ -29,6 +29,12 @@
   {#if data.resetOk}
     <p class="mt-5 rounded-[12px] border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
       Password updated. Please sign in with your new password.
+    </p>
+  {/if}
+  {#if data.locked}
+    <p class="mt-5 rounded-[12px] border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-danger" role="alert">
+      Account locked after too many failed attempts. Please wait 15 minutes and try again, or
+      <a href="/forgot-password" class="underline">reset your password</a>.
     </p>
   {/if}
 
