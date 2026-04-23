@@ -2,6 +2,7 @@
   import { page } from '$app/stores';
 
   export let pendingApprovalsCount = 0;
+  export let onNavigate: (() => void) | undefined = undefined;
 
   interface NavItem {
     label: string;
@@ -16,17 +17,15 @@
   $: navItems = [
     { label: 'Dashboard', href: '/admin/dashboard' },
     { label: 'Approvals', href: '/admin/approvals', badge: pendingApprovalsCount },
-    { label: 'Users', href: '/admin/users', disabled: true, disabledHint: 'Week 2' },
-    { label: 'Customers', href: '/admin/customers', disabled: true, disabledHint: 'Week 3' },
+    { label: 'Users', href: '/admin/users' },
+    { label: 'Customers', href: '/admin/customers' },
     { label: 'Activity', href: '/admin/activity', disabled: true, disabledHint: 'Week 4' },
     { label: 'Settings', href: '/admin/settings', disabled: true, disabledHint: 'Week 5' },
     { label: 'Health', href: '/admin/health', disabled: true, disabledHint: 'Week 5' }
   ] satisfies NavItem[];
-
-  const isActive = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
 </script>
 
-<aside class="flex h-screen w-60 shrink-0 flex-col border-r border-border bg-[#1b1a3a] text-white">
+<aside class="flex h-full w-full flex-col border-r border-border bg-[#1b1a3a] text-white">
   <div class="flex items-center gap-2 border-b border-white/10 px-5 py-4">
     <span class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-white/15 font-display text-sm font-bold">A</span>
     <div class="flex flex-col leading-tight">
@@ -50,8 +49,9 @@
           {:else}
             <a
               href={item.href}
+              on:click={() => onNavigate?.()}
               class={`flex items-center justify-between rounded-[8px] px-3 py-2 text-sm transition-colors ${
-                isActive(item.href)
+                $page.url.pathname.startsWith(item.href)
                   ? 'bg-white text-[#1b1a3a]'
                   : 'text-white hover:bg-white/10'
               }`}

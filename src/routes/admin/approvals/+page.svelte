@@ -32,12 +32,12 @@
 </svelte:head>
 
 <div class="space-y-6">
-  <header class="flex items-center justify-between">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
       <h1 class="font-display text-2xl font-semibold text-text">Pending approvals</h1>
       <p class="mt-1 text-sm text-muted">New customer signups awaiting review.</p>
     </div>
-    <span class="rounded-full bg-bg px-3 py-1 text-xs font-semibold text-text">
+    <span class="self-start rounded-full bg-bg px-3 py-1 text-xs font-semibold text-text sm:self-auto">
       {data.items.length} pending
     </span>
   </header>
@@ -48,8 +48,8 @@
       <p class="mt-1 text-sm text-muted">When a new customer completes signup, they'll appear here.</p>
     </div>
   {:else}
-    <div class="overflow-hidden rounded-[12px] border border-border bg-surface">
-      <table class="w-full text-left text-sm">
+    <div class="overflow-x-auto rounded-[12px] border border-border bg-surface">
+      <table class="w-full min-w-[780px] text-left text-sm">
         <thead class="bg-bg text-xs font-semibold uppercase tracking-[0.08em] text-muted">
           <tr>
             <th class="px-4 py-3">Name</th>
@@ -77,7 +77,7 @@
               <td class="px-4 py-3 text-right">
                 <a
                   href={`/admin/approvals/${item.userId}`}
-                  class="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 text-xs font-semibold text-text hover:bg-bg"
+                  class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-border px-3 py-1 text-xs font-semibold text-text hover:bg-bg"
                 >
                   Review →
                 </a>

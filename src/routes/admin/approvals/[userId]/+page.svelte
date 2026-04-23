@@ -94,18 +94,18 @@
     <a href="/admin/approvals" class="text-accent hover:underline">← Back to approvals</a>
   </nav>
 
-  <header class="rounded-[12px] border border-border bg-surface p-6">
-    <div class="flex items-start justify-between gap-4">
-      <div>
+  <header class="rounded-[12px] border border-border bg-surface p-4 sm:p-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0">
         <p class="eyebrow">Pending approval</p>
-        <h1 class="mt-1 font-display text-2xl font-semibold text-text">
+        <h1 class="mt-1 break-words font-display text-xl font-semibold text-text sm:text-2xl">
           {data.detail.firstName} {data.detail.lastName}
         </h1>
         <p class="mt-0.5 text-sm text-muted">
-          <a href={`mailto:${data.detail.email}`} class="text-accent hover:underline">{data.detail.email}</a>
+          <a href={`mailto:${data.detail.email}`} class="break-all text-accent hover:underline">{data.detail.email}</a>
         </p>
       </div>
-      <span class="rounded-full bg-[#fef3c7] px-3 py-1 text-xs font-semibold text-[#92400e]">
+      <span class="self-start rounded-full bg-[#fef3c7] px-3 py-1 text-xs font-semibold text-[#92400e]">
         {data.detail.status}
       </span>
     </div>
@@ -153,7 +153,7 @@
     </p>
   {/if}
 
-  <section class="rounded-[12px] border border-border bg-surface p-6">
+  <section class="rounded-[12px] border border-border bg-surface p-4 sm:p-6">
     <h2 class="font-display text-lg font-semibold text-text">Decision</h2>
     <p class="mt-1 text-sm text-muted">
       Both actions email the user. Rejections require a note (minimum 20 characters) included in the email.

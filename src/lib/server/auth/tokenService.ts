@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto
 import type { PoolConnection, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 import { getArkDashboardPool } from '$lib/server/db/mysql';
 
-export type TokenPurpose = 'email_verify' | 'password_reset';
+export type TokenPurpose = 'email_verify' | 'password_reset' | 'invite';
 
 const EMAIL_OTP_TTL_MS = 10 * 60 * 1000; // 10 min
 const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000; // 15 min
@@ -308,6 +308,98 @@ export const getLatestEmailOtpIssuedAt = async (userId: number): Promise<Date | 
     [userId]
   );
   return rows[0]?.createdAt ?? null;
+};
+
+// ---------- Admin-initiated invite tokens (Week 3) ----------
+// Invite tokens are single-use and long-lived (7 days) so an admin can
+// send an invite and the new user doesn't have to accept within minutes.
+const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export const issueInviteToken = async (userId: number): Promise<string> => {
+  const pool = getArkDashboardPool();
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await invalidateExisting(conn, userId, 'invite');
+    const token = randomBytes(32).toString('hex');
+    const salt = randomBytes(16).toString('hex');
+    const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
+    await conn.query(
+      `INSERT INTO auth_tokens (user_id, purpose, code_hash, code_salt, max_attempts, expires_at)
+       VALUES (?, 'invite', ?, ?, 1, ?)`,
+      [userId, hashCode(token, salt), salt, expiresAt]
+    );
+    await conn.commit();
+    return token;
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+};
+
+export const peekInviteTokenUser = async (rawToken: string): Promise<number | null> => {
+  const pool = getArkDashboardPool();
+  const [rows] = await pool.query<TokenRow[]>(
+    `SELECT id,
+            user_id AS userId,
+            purpose,
+            code_hash AS codeHash,
+            code_salt AS codeSalt,
+            attempts,
+            max_attempts AS maxAttempts,
+            expires_at AS expiresAt,
+            consumed_at AS consumedAt
+       FROM auth_tokens
+       WHERE purpose = 'invite'
+         AND consumed_at IS NULL
+         AND expires_at > CURRENT_TIMESTAMP`
+  );
+  for (const row of rows) {
+    if (timingSafeStringEqual(hashCode(rawToken, row.codeSalt), row.codeHash)) {
+      return row.userId;
+    }
+  }
+  return null;
+};
+
+export const consumeInviteToken = async (rawToken: string): Promise<number | null> => {
+  const pool = getArkDashboardPool();
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [rows] = await conn.query<TokenRow[]>(
+      `SELECT id,
+              user_id AS userId,
+              purpose,
+              code_hash AS codeHash,
+              code_salt AS codeSalt,
+              attempts,
+              max_attempts AS maxAttempts,
+              expires_at AS expiresAt,
+              consumed_at AS consumedAt
+         FROM auth_tokens
+         WHERE purpose = 'invite'
+           AND consumed_at IS NULL
+           AND expires_at > CURRENT_TIMESTAMP
+         FOR UPDATE`
+    );
+    for (const row of rows) {
+      if (timingSafeStringEqual(hashCode(rawToken, row.codeSalt), row.codeHash)) {
+        await conn.query(`UPDATE auth_tokens SET consumed_at = CURRENT_TIMESTAMP WHERE id = ?`, [row.id]);
+        await conn.commit();
+        return row.userId;
+      }
+    }
+    await conn.commit();
+    return null;
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
 };
 
 // --- utility: best-effort sweep of expired tokens (call from a cron or on demand) ---

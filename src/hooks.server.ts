@@ -40,9 +40,10 @@ const AUTH_FLOW_PATHS = [
   '/admin/reset-password',
   '/signup',
   '/forgot-password',
-  '/reset-password'
+  '/reset-password',
+  '/accept-invite'
 ];
-const AUTH_FLOW_PREFIXES = ['/signup/', '/reset-password/', '/admin/reset-password/'];
+const AUTH_FLOW_PREFIXES = ['/signup/', '/reset-password/', '/admin/reset-password/', '/accept-invite/'];
 
 const isAuthFlow = (path: string): boolean => {
   if (AUTH_FLOW_PATHS.includes(path)) return true;

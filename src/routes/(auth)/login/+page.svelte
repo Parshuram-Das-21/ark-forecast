@@ -1,14 +1,18 @@
 <script lang="ts">
+  import { page } from '$app/stores';
   import TextField from '$lib/components/auth/TextField.svelte';
   import PasswordField from '$lib/components/auth/PasswordField.svelte';
 
-  export let data: { rememberedEmail: string; approved: boolean; resetOk: boolean; locked: boolean };
+  export let data: { rememberedEmail: string; approved: boolean; resetOk: boolean; locked: boolean; invited: boolean };
   export let form: { errors?: Record<string, string>; values?: { email: string } } | null = null;
 
   let email = form?.values?.email ?? data.rememberedEmail ?? '';
   let password = '';
   let rememberMe = Boolean(data.rememberedEmail);
 
+  // Belt-and-suspenders: check both server load state AND the URL query
+  // directly so a stale HMR cache of `load()` can't hide the banner.
+  $: invitedBanner = data.invited || $page.url.searchParams.get('invite') === '1';
   $: errors = form?.errors ?? {};
 </script>
 
@@ -29,6 +33,11 @@
   {#if data.resetOk}
     <p class="mt-5 rounded-[12px] border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
       Password updated. Please sign in with your new password.
+    </p>
+  {/if}
+  {#if invitedBanner}
+    <p class="mt-5 rounded-[12px] border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm font-medium text-[#166534]" role="status">
+      Your account is ready. Sign in to continue.
     </p>
   {/if}
   {#if data.locked}

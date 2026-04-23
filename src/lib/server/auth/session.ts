@@ -38,7 +38,14 @@ const cookieOptions = {
 
 export interface CreateSessionOptions {
   mfaPassed?: boolean;
+  userAgent?: string | null;
+  ip?: string | null;
 }
+
+const ipToBuffer = (ip: string | null | undefined): Buffer | null => {
+  if (!ip) return null;
+  return Buffer.from(ip.slice(0, 45));
+};
 
 export const createUserSession = async (
   cookies: Cookies,
@@ -55,11 +62,20 @@ export const createUserSession = async (
       INSERT INTO auth_sessions (
         user_id,
         session_token_hash,
+        user_agent,
+        ip,
         mfa_passed,
         expires_at
-      ) VALUES (?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?)
     `,
-    [userId, tokenHash, opts.mfaPassed ? 1 : 0, expiresAt]
+    [
+      userId,
+      tokenHash,
+      opts.userAgent?.slice(0, 500) ?? null,
+      ipToBuffer(opts.ip),
+      opts.mfaPassed ? 1 : 0,
+      expiresAt
+    ]
   );
 
   cookies.set(SESSION_COOKIE_NAME, token, {

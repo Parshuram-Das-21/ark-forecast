@@ -63,7 +63,11 @@ export const actions = {
       }
 
       // Partial session. MFA enrollment / challenge still required.
-      await createUserSession(cookies, result.userId, { mfaPassed: false });
+      await createUserSession(cookies, result.userId, {
+        mfaPassed: false,
+        userAgent: request.headers.get('user-agent'),
+        ip: getClientAddress()
+      });
       const needsEnrollment = !user?.mfaEnrolled;
       throw redirect(303, needsEnrollment ? '/account/mfa/setup' : '/login/mfa');
     }

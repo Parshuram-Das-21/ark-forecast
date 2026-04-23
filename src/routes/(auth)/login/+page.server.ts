@@ -14,7 +14,8 @@ export const load = async ({ locals, cookies, url }) => {
     rememberedEmail: cookies.get(REMEMBER_EMAIL_COOKIE) ?? '',
     approved: url.searchParams.get('approved') === '1',
     resetOk: url.searchParams.get('reset') === '1',
-    locked: url.searchParams.get('locked') === '1'
+    locked: url.searchParams.get('locked') === '1',
+    invited: url.searchParams.get('invite') === '1'
   };
 };
 
@@ -66,7 +67,11 @@ export const actions = {
 
       // Issue a partial session (mfa_passed=0). Hooks.server.ts will gate
       // access everywhere until MFA is cleared.
-      await createUserSession(cookies, result.userId, { mfaPassed: false });
+      await createUserSession(cookies, result.userId, {
+        mfaPassed: false,
+        userAgent: request.headers.get('user-agent'),
+        ip: getClientAddress()
+      });
 
       const needsEnrollment = !user?.mfaEnrolled;
       throw redirect(303, needsEnrollment ? '/account/mfa/setup' : '/login/mfa');

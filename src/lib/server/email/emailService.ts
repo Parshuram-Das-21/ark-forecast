@@ -137,3 +137,98 @@ export const renderPasswordResetEmail = (firstName: string, resetUrl: string): E
     '— The ArkForecast Team'
   ].join('\n')
 });
+
+export const renderAdminForcedPasswordResetEmail = (
+  firstName: string,
+  resetUrl: string
+): EmailMessage => ({
+  to: '',
+  subject: 'Action required — reset your ArkForecast password',
+  text: [
+    `Hi ${firstName},`,
+    '',
+    'An ArkForecast administrator has asked you to reset your password.',
+    'For your security, your active sessions have been signed out.',
+    '',
+    'Use the link below to set a new password. The link expires in 15 minutes and can only be used once.',
+    '',
+    resetUrl,
+    '',
+    "If you weren't expecting this, reply to this email and we'll take a look.",
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+export const renderAccountDisabledEmail = (firstName: string, reason: string | null): EmailMessage => ({
+  to: '',
+  subject: 'Your ArkForecast account has been disabled',
+  text: [
+    `Hi ${firstName},`,
+    '',
+    'Your ArkForecast account has been disabled by an administrator and can no longer sign in.',
+    reason ? `Reason: ${reason}` : '',
+    '',
+    "If you believe this is a mistake, reply to this email and we'll take another look.",
+    '',
+    '— The ArkForecast Team'
+  ]
+    .filter(Boolean)
+    .join('\n')
+});
+
+export const renderAdminMfaResetEmail = (
+  firstName: string,
+  loginUrl: string
+): EmailMessage => ({
+  to: '',
+  subject: 'Action required — MFA reset on your ArkForecast account',
+  text: [
+    `Hi ${firstName},`,
+    '',
+    'Your multi-factor authentication has been reset by an ArkForecast administrator.',
+    'Your active sessions have been signed out and you will be asked to enroll MFA again at your next sign-in.',
+    '',
+    `Sign in: ${loginUrl}`,
+    '',
+    "If you weren't expecting this, reply to this email and we'll take a look.",
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+export const renderInviteEmail = (
+  firstName: string,
+  companyName: string,
+  acceptUrl: string
+): EmailMessage => ({
+  to: '',
+  subject: `You're invited to ArkForecast — ${companyName}`,
+  text: [
+    `Hi ${firstName},`,
+    '',
+    `An ArkForecast administrator has invited you to join ${companyName}.`,
+    '',
+    'Set your password and activate your account using the link below. The link expires in 7 days.',
+    '',
+    acceptUrl,
+    '',
+    "If you weren't expecting this invite, ignore this email.",
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+export const renderAccountEnabledEmail = (firstName: string, loginUrl: string): EmailMessage => ({
+  to: '',
+  subject: 'Your ArkForecast account has been re-enabled',
+  text: [
+    `Hi ${firstName},`,
+    '',
+    'Your ArkForecast account has been re-enabled. You can sign in again.',
+    '',
+    `Sign in: ${loginUrl}`,
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
