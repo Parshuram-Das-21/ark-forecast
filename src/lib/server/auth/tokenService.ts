@@ -180,6 +180,39 @@ export const issuePasswordResetToken = async (userId: number): Promise<string> =
 };
 
 /**
+ * Look up which user owns a password-reset token WITHOUT consuming it.
+ * Used by the reset pages to route the request to the correct surface
+ * (admin vs customer chrome) before the user submits the form.
+ *
+ * Does not increment attempts, does not set consumed_at — safe to call
+ * on load.
+ */
+export const peekPasswordResetTokenUser = async (rawToken: string): Promise<number | null> => {
+  const pool = getArkDashboardPool();
+  const [rows] = await pool.query<TokenRow[]>(
+    `SELECT id,
+            user_id AS userId,
+            purpose,
+            code_hash AS codeHash,
+            code_salt AS codeSalt,
+            attempts,
+            max_attempts AS maxAttempts,
+            expires_at AS expiresAt,
+            consumed_at AS consumedAt
+       FROM auth_tokens
+       WHERE purpose = 'password_reset'
+         AND consumed_at IS NULL
+         AND expires_at > CURRENT_TIMESTAMP`
+  );
+  for (const row of rows) {
+    if (timingSafeStringEqual(hashCode(rawToken, row.codeSalt), row.codeHash)) {
+      return row.userId;
+    }
+  }
+  return null;
+};
+
+/**
  * Validate + consume a password reset token. On success, returns the
  * owning user's id. Token is single-use.
  */

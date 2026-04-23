@@ -1,26 +1,48 @@
-import { redirect, type Handle } from '@sveltejs/kit';
-import { readUserSession } from '$lib/server/auth/session';
+import { error, redirect, type Handle } from '@sveltejs/kit';
+import {
+  destroyUserSession,
+  isAdminSessionIdle,
+  readUserSession,
+  touchAdminAction
+} from '$lib/server/auth/session';
+import { getAdminIdleTimeoutMs } from '$lib/server/admin/platformAdminService';
+import { auditEvent } from '$lib/server/admin/auditService';
 
 // ============================================================
 // Global auth gate.
 //
-// Layers (in order):
+// Tiers (in order):
 //   1. Session lookup — populates event.locals.session.
-//   2. Public allow-list — static assets, system status, health.
-//   3. Auth-flow pages — /login, /signup/**, /forgot-password,
-//      /reset-password. Fully-authed users get bounced to /dashboard.
-//   4. MFA transitional pages — /login/mfa, /account/mfa/setup. Require
-//      a partial session (password cleared, MFA not yet) and only make
-//      sense in one of those states.
-//   5. Protected everything else — require a session AND mfa_passed=1.
-//      Missing session → /login; missing MFA → /account/mfa/setup (for
-//      un-enrolled users) or /login/mfa (for enrolled users).
+//   2. Public allow-list — static assets, system status, health, misc.
+//   3. Platform-admin surface — /admin/** . Hard-gated on is_platform_admin
+//      and an idle timeout. Returns 404 for non-admins (never 403 — don't
+//      confirm the route exists).
+//   4. Auth-flow pages — /login, /admin/login, /signup/**, /forgot-password,
+//      /reset-password. Fully-authed users bounce to the appropriate dashboard.
+//   5. MFA transitional pages — /login/mfa, /account/mfa/setup.
+//   6. Protected everything else — requires full (mfa_passed) session.
 // ============================================================
 
-const PUBLIC_PREFIXES = ['/api/system/', '/favicon', '/robots', '/terms', '/privacy', '/help', '/status'];
+const PUBLIC_PREFIXES = [
+  '/api/system/',
+  '/favicon',
+  '/robots',
+  '/terms',
+  '/privacy',
+  '/help',
+  '/status'
+];
 
-const AUTH_FLOW_PATHS = ['/login', '/signup', '/forgot-password', '/reset-password'];
-const AUTH_FLOW_PREFIXES = ['/signup/', '/reset-password/'];
+const AUTH_FLOW_PATHS = [
+  '/login',
+  '/admin/login',
+  '/admin/forgot-password',
+  '/admin/reset-password',
+  '/signup',
+  '/forgot-password',
+  '/reset-password'
+];
+const AUTH_FLOW_PREFIXES = ['/signup/', '/reset-password/', '/admin/reset-password/'];
 
 const isAuthFlow = (path: string): boolean => {
   if (AUTH_FLOW_PATHS.includes(path)) return true;
@@ -29,35 +51,84 @@ const isAuthFlow = (path: string): boolean => {
 
 const isPublic = (path: string): boolean => PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 
+const isAdminSurface = (path: string): boolean =>
+  path === '/admin' || path.startsWith('/admin/');
+
+/**
+ * Chooses the landing page for a fully-authed session. Platform admins
+ * always land on /admin/dashboard; everyone else on /dashboard.
+ */
+const landingPathFor = (session: { isPlatformAdmin: boolean }): string =>
+  session.isPlatformAdmin ? '/admin/dashboard' : '/dashboard';
+
 export const handle: Handle = async ({ event, resolve }) => {
   event.locals.session = await readUserSession(event);
 
   const path = event.url.pathname;
   const session = event.locals.session;
 
-  // 2. public allow-list — let SvelteKit handle as normal
+  // Tier 2 — public allow-list
   if (isPublic(path)) return resolve(event);
 
-  // Always allow the auth-flow status poll + logout from any state.
+  // Auth-flow & logout APIs are always reachable
   if (path.startsWith('/api/auth/')) return resolve(event);
 
-  // 3. auth-flow pages
-  if (isAuthFlow(path)) {
-    if (session?.mfaPassed) throw redirect(303, '/dashboard');
+  // Admin auth flow pages live under /admin/* too — treat them as auth-flow,
+  // not as the admin surface that requires a session. Handled by Tier 4 below.
+  const isAdminAuthFlow =
+    path === '/admin/login' ||
+    path === '/admin/forgot-password' ||
+    path === '/admin/reset-password' ||
+    path.startsWith('/admin/reset-password/');
+
+  // Tier 3 — platform-admin surface
+  if (isAdminSurface(path) && !isAdminAuthFlow) {
+    // Non-admins: 404 the route. Don't leak its existence via 403.
+    if (!session) throw error(404, 'Not found');
+    if (!session.mfaPassed) throw error(404, 'Not found');
+    if (!session.isPlatformAdmin) throw error(404, 'Not found');
+
+    // Idle timeout — configurable via ARK_ADMIN_IDLE_TIMEOUT_MINUTES (default 240 min).
+    // Checked in SQL, not JS — Node/MySQL TZ mismatches would make a just-set
+    // timestamp look expired when compared against Date.now().
+    const idleSeconds = Math.floor(getAdminIdleTimeoutMs() / 1000);
+    if (await isAdminSessionIdle(event.cookies, idleSeconds)) {
+      const userId = session.userId;
+      await destroyUserSession(event.cookies);
+      await auditEvent({
+        actorUserId: userId,
+        targetUserId: userId,
+        eventType: 'session.admin_expired',
+        ip: event.getClientAddress(),
+        userAgent: event.request.headers.get('user-agent') ?? undefined
+      });
+      throw redirect(303, '/admin/login?expired=1');
+    }
+
+    // Bump the idle clock in the background. Don't await — this is a
+    // write-behind and shouldn't block response delivery.
+    void touchAdminAction(event.cookies);
+
     return resolve(event);
   }
 
-  // 4. MFA transitional pages
+  // Tier 4 — auth-flow pages
+  if (isAuthFlow(path)) {
+    if (session?.mfaPassed) {
+      throw redirect(303, landingPathFor(session));
+    }
+    return resolve(event);
+  }
+
+  // Tier 5 — MFA transitional pages
   if (path === '/login/mfa' || path === '/account/mfa/setup' || path.startsWith('/account/mfa/setup/')) {
     if (!session) throw redirect(303, '/login');
-    if (session.mfaPassed) throw redirect(303, '/dashboard');
+    if (session.mfaPassed) throw redirect(303, landingPathFor(session));
     if (path === '/login/mfa' && !session.mfaEnrolled) throw redirect(303, '/account/mfa/setup');
     return resolve(event);
   }
 
-  // Admin-only MFA API path (approval endpoints already check role internally,
-  // but we still enforce a full session here).
-  // 5. everything else — full session required
+  // Tier 6 — protected everything else
   if (!session) throw redirect(303, '/login');
   if (!session.mfaPassed) {
     throw redirect(303, session.mfaEnrolled ? '/login/mfa' : '/account/mfa/setup');

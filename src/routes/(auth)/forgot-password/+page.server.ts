@@ -15,17 +15,26 @@ export const actions = {
     }
 
     const pool = getArkDashboardPool();
-    const [rows] = await pool.query<(RowDataPacket & { id: number; email: string; firstName: string; status: string })[]>(
-      `SELECT id, email, first_name AS firstName, status
+    const [rows] = await pool.query<(RowDataPacket & {
+      id: number;
+      email: string;
+      firstName: string;
+      status: string;
+      isPlatformAdmin: number;
+    })[]>(
+      `SELECT id, email, first_name AS firstName, status, is_platform_admin AS isPlatformAdmin
          FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1`,
       [parsed.data.email]
     );
 
     const user = rows[0];
-    // Only send reset email for accounts that can actually sign in.
+    // Only send reset email for accounts that can actually sign in. Route
+    // platform admins to the admin-branded reset page so they never drop
+    // into customer chrome mid-flow.
     if (user && (user.status === 'active' || user.status === 'approved_awaiting_mfa' || user.status === 'invited')) {
       const token = await issuePasswordResetToken(user.id);
-      const url = `${PUBLIC_APP_URL}/reset-password?token=${encodeURIComponent(token)}`;
+      const path = user.isPlatformAdmin === 1 ? '/admin/reset-password' : '/reset-password';
+      const url = `${PUBLIC_APP_URL}${path}?token=${encodeURIComponent(token)}`;
       await getEmailService().send({
         ...renderPasswordResetEmail(user.firstName, url),
         to: user.email

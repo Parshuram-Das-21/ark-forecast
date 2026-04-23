@@ -18,6 +18,11 @@ export interface AuthSessionUser {
   role: 'Admin' | 'Employee';
   mfaPassed: boolean;
   mfaEnrolled: boolean;
+  isPlatformAdmin: boolean;
+  /** Epoch ms of the last MFA challenge — for the admin sudo window. */
+  mfaChallengedAt: number | null;
+  /** Epoch ms of the last admin-surface action — for the idle timeout. */
+  lastAdminActionAt: number | null;
 }
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -90,6 +95,8 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
     (RowDataPacket & {
       sessionId: number;
       mfaPassed: number;
+      mfaChallengedAt: Date | null;
+      lastAdminActionAt: Date | null;
       userId: number;
       customerId: number;
       email: string;
@@ -100,12 +107,15 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
       avatarUrl: string | null;
       role: 'Admin' | 'Employee';
       mfaEnrolled: number;
+      isPlatformAdmin: number;
     })[]
   >(
     `
       SELECT
         s.id AS sessionId,
         s.mfa_passed AS mfaPassed,
+        s.mfa_challenged_at AS mfaChallengedAt,
+        s.last_admin_action_at AS lastAdminActionAt,
         u.id AS userId,
         u.customer_id AS customerId,
         u.email,
@@ -115,7 +125,8 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
         u.title,
         u.avatar_url AS avatarUrl,
         u.role,
-        u.mfa_enrolled AS mfaEnrolled
+        u.mfa_enrolled AS mfaEnrolled,
+        u.is_platform_admin AS isPlatformAdmin
       FROM auth_sessions s
       INNER JOIN users u ON u.id = s.user_id
       WHERE s.session_token_hash = ?
@@ -146,21 +157,112 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
     avatarUrl: row.avatarUrl ?? '',
     role: row.role,
     mfaPassed: Boolean(row.mfaPassed),
-    mfaEnrolled: Boolean(row.mfaEnrolled)
+    mfaEnrolled: Boolean(row.mfaEnrolled),
+    isPlatformAdmin: Boolean(row.isPlatformAdmin),
+    mfaChallengedAt: row.mfaChallengedAt?.getTime() ?? null,
+    lastAdminActionAt: row.lastAdminActionAt?.getTime() ?? null
   };
 };
 
 /**
  * Promote the current session to mfa_passed = 1 once the user has
- * cleared the MFA challenge. Returns true when a session row matched.
+ * cleared the MFA challenge. Also stamps mfa_challenged_at so the
+ * admin sudo-window starts counting. Returns true when a session
+ * row matched.
  */
 export const markSessionMfaPassed = async (cookies: Cookies): Promise<boolean> => {
   const token = cookies.get(SESSION_COOKIE_NAME);
   if (!token) return false;
   const pool = getArkDashboardPool();
   const [res] = await pool.query(
-    `UPDATE auth_sessions SET mfa_passed = 1 WHERE session_token_hash = ?`,
+    `UPDATE auth_sessions
+        SET mfa_passed = 1, mfa_challenged_at = CURRENT_TIMESTAMP
+      WHERE session_token_hash = ?`,
     [hashToken(token)]
   );
   return ((res as { affectedRows?: number }).affectedRows ?? 0) > 0;
+};
+
+/** Bump mfa_challenged_at after an in-session re-MFA verification (sudo window refresh). */
+export const refreshSudoWindow = async (cookies: Cookies): Promise<void> => {
+  const token = cookies.get(SESSION_COOKIE_NAME);
+  if (!token) return;
+  const pool = getArkDashboardPool();
+  await pool.query(
+    `UPDATE auth_sessions SET mfa_challenged_at = CURRENT_TIMESTAMP WHERE session_token_hash = ?`,
+    [hashToken(token)]
+  );
+};
+
+/** Touch the session's last_admin_action_at — called by the hook on every /admin/* request. */
+export const touchAdminAction = async (cookies: Cookies): Promise<void> => {
+  const token = cookies.get(SESSION_COOKIE_NAME);
+  if (!token) return;
+  const pool = getArkDashboardPool();
+  await pool.query(
+    `UPDATE auth_sessions SET last_admin_action_at = CURRENT_TIMESTAMP WHERE session_token_hash = ?`,
+    [hashToken(token)]
+  );
+};
+
+/**
+ * Determine if the current admin session has gone idle.
+ *
+ * Compares in SQL (same connection, same clock, same TZ) rather than
+ * round-tripping timestamps into JS — mysql2 can interpret DATETIME columns
+ * in a different offset than Node's `Date.now()`, which would make the
+ * window appear expired as soon as it's set.
+ *
+ * Falls back to mfa_challenged_at if last_admin_action_at is still null
+ * (first admin request after MFA, before touchAdminAction has run).
+ */
+export const isAdminSessionIdle = async (
+  cookies: Cookies,
+  idleSeconds: number
+): Promise<boolean> => {
+  const token = cookies.get(SESSION_COOKIE_NAME);
+  if (!token) return true;
+  const pool = getArkDashboardPool();
+  const [rows] = await pool.query<
+    (import('mysql2/promise').RowDataPacket & { idle: number })[]
+  >(
+    `SELECT (
+       COALESCE(last_admin_action_at, mfa_challenged_at) IS NOT NULL
+       AND COALESCE(last_admin_action_at, mfa_challenged_at)
+           < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL ? SECOND)
+     ) AS idle
+     FROM auth_sessions
+     WHERE session_token_hash = ?
+     LIMIT 1`,
+    [idleSeconds, hashToken(token)]
+  );
+  return Boolean(rows[0]?.idle);
+};
+
+/**
+ * Like isAdminSessionIdle but for the 5-minute "sudo window" that gates
+ * destructive admin actions. SQL-side comparison for the same TZ reasons.
+ * Returns true when the most recent MFA challenge is still within the window.
+ */
+export const isSudoWindowFresh = async (
+  cookies: Cookies,
+  windowSeconds: number
+): Promise<boolean> => {
+  const token = cookies.get(SESSION_COOKIE_NAME);
+  if (!token) return false;
+  const pool = getArkDashboardPool();
+  const [rows] = await pool.query<
+    (import('mysql2/promise').RowDataPacket & { fresh: number })[]
+  >(
+    `SELECT (
+       mfa_challenged_at IS NOT NULL
+       AND mfa_challenged_at
+           >= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL ? SECOND)
+     ) AS fresh
+     FROM auth_sessions
+     WHERE session_token_hash = ?
+     LIMIT 1`,
+    [windowSeconds, hashToken(token)]
+  );
+  return Boolean(rows[0]?.fresh);
 };

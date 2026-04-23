@@ -41,6 +41,17 @@ export const actions = {
     });
 
     if (result.ok) {
+      // Cross-auth gate: platform admins must use /admin/login. Treat
+      // them as "invalid credentials" here — no enumeration of admin
+      // accounts via the customer login form.
+      const user = await getUserRowById(result.userId);
+      if (user?.isPlatformAdmin) {
+        return fail(400, {
+          errors: { _: 'Invalid email or password.' },
+          values: { email: parsed.data.email }
+        });
+      }
+
       if (parsed.data.rememberMe) {
         cookies.set(REMEMBER_EMAIL_COOKIE, parsed.data.email, {
           path: '/',
@@ -57,8 +68,6 @@ export const actions = {
       // access everywhere until MFA is cleared.
       await createUserSession(cookies, result.userId, { mfaPassed: false });
 
-      // First-login-after-approval users must enroll MFA before anything else.
-      const user = await getUserRowById(result.userId);
       const needsEnrollment = !user?.mfaEnrolled;
       throw redirect(303, needsEnrollment ? '/account/mfa/setup' : '/login/mfa');
     }

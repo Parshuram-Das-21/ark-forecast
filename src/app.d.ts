@@ -13,6 +13,9 @@ declare global {
         role: 'Admin' | 'Employee';
         mfaPassed: boolean;
         mfaEnrolled: boolean;
+        isPlatformAdmin: boolean;
+        mfaChallengedAt: number | null;
+        lastAdminActionAt: number | null;
       } | null;
     }
 

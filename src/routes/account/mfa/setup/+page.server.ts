@@ -62,10 +62,14 @@ export const actions = {
     }
 
     // Enrollment verified — upgrade the partial session to fully authed so
-    // the user lands on /dashboard once they click Done.
+    // the user lands on /dashboard or /admin/dashboard once they click Done.
     await markSessionMfaPassed(cookies);
 
-    return { ok: true, recoveryCodes: result.recoveryCodes };
+    return {
+      ok: true,
+      recoveryCodes: result.recoveryCodes,
+      continueUrl: locals.session.isPlatformAdmin ? '/admin/dashboard' : '/dashboard'
+    };
   },
 
   skip: async ({ locals }) => {

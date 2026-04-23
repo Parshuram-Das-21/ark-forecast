@@ -3,7 +3,7 @@
   import OtpInput from '$lib/components/auth/OtpInput.svelte';
 
   export let data: { email: string; otpauthUri: string; base32Secret: string; qrDataUrl: string };
-  export let form: { error?: string; ok?: boolean; recoveryCodes?: string[] } | null = null;
+  export let form: { error?: string; ok?: boolean; recoveryCodes?: string[]; continueUrl?: string } | null = null;
 
   let code = '';
   let codesSaved = false;
@@ -140,7 +140,7 @@
       </label>
 
       <a
-        href="/dashboard"
+        href={form?.continueUrl ?? '/dashboard'}
         aria-disabled={!codesSaved}
         class="mt-4 inline-block w-full rounded-full bg-accent px-5 py-3 text-center text-sm font-semibold text-white"
         class:pointer-events-none={!codesSaved}

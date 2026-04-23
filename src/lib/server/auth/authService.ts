@@ -27,6 +27,7 @@ interface AuthUserRow extends RowDataPacket {
   lockedUntil: Date | null;
   role: 'Admin' | 'Employee';
   mfaEnrolled: number;
+  isPlatformAdmin: number;
 }
 
 const MAX_FAILED_LOGINS = 5;
@@ -49,7 +50,8 @@ const getUserRowByEmail = async (email: string): Promise<AuthUserRow | null> => 
         failed_login_count AS failedLoginCount,
         locked_until AS lockedUntil,
         role,
-        mfa_enrolled AS mfaEnrolled
+        mfa_enrolled AS mfaEnrolled,
+        is_platform_admin AS isPlatformAdmin
       FROM users
       WHERE LOWER(email) = LOWER(?)
       LIMIT 1`,
@@ -72,7 +74,8 @@ export const getUserRowById = async (userId: number): Promise<AuthUserRow | null
         failed_login_count AS failedLoginCount,
         locked_until AS lockedUntil,
         role,
-        mfa_enrolled AS mfaEnrolled
+        mfa_enrolled AS mfaEnrolled,
+        is_platform_admin AS isPlatformAdmin
       FROM users
       WHERE id = ?
       LIMIT 1`,
