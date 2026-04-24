@@ -16,6 +16,7 @@ declare global {
         isPlatformAdmin: boolean;
         mfaChallengedAt: number | null;
         lastAdminActionAt: number | null;
+        termsVersion: string | null;
       } | null;
     }
 

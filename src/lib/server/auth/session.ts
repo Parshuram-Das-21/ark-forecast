@@ -23,6 +23,8 @@ export interface AuthSessionUser {
   mfaChallengedAt: number | null;
   /** Epoch ms of the last admin-surface action — for the idle timeout. */
   lastAdminActionAt: number | null;
+  /** TOS version the user has accepted. NULL means re-prompt on next login. */
+  termsVersion: string | null;
 }
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -124,6 +126,7 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
       role: 'Admin' | 'Employee';
       mfaEnrolled: number;
       isPlatformAdmin: number;
+      termsVersion: string | null;
     })[]
   >(
     `
@@ -142,7 +145,8 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
         u.avatar_url AS avatarUrl,
         u.role,
         u.mfa_enrolled AS mfaEnrolled,
-        u.is_platform_admin AS isPlatformAdmin
+        u.is_platform_admin AS isPlatformAdmin,
+        u.terms_version AS termsVersion
       FROM auth_sessions s
       INNER JOIN users u ON u.id = s.user_id
       WHERE s.session_token_hash = ?
@@ -176,7 +180,8 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
     mfaEnrolled: Boolean(row.mfaEnrolled),
     isPlatformAdmin: Boolean(row.isPlatformAdmin),
     mfaChallengedAt: row.mfaChallengedAt?.getTime() ?? null,
-    lastAdminActionAt: row.lastAdminActionAt?.getTime() ?? null
+    lastAdminActionAt: row.lastAdminActionAt?.getTime() ?? null,
+    termsVersion: row.termsVersion ?? null
   };
 };
 

@@ -232,3 +232,102 @@ export const renderAccountEnabledEmail = (firstName: string, loginUrl: string): 
     '— The ArkForecast Team'
   ].join('\n')
 });
+
+// -------- Week 5: admin management notices --------
+
+export const renderAdminPromotedEmail = (
+  firstName: string,
+  promotedByEmail: string,
+  adminUrl: string
+): EmailMessage => ({
+  to: '',
+  subject: 'You are now an ArkForecast platform admin',
+  text: [
+    `Hi ${firstName},`,
+    '',
+    `${promotedByEmail} has promoted your account to platform admin.`,
+    'You now have access to the admin console.',
+    '',
+    `Admin console: ${adminUrl}`,
+    '',
+    'If this was not expected, reply to this email immediately.',
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+export const renderAdminDemotedEmail = (
+  firstName: string,
+  demotedByEmail: string
+): EmailMessage => ({
+  to: '',
+  subject: 'Your ArkForecast platform-admin access has been removed',
+  text: [
+    `Hi ${firstName},`,
+    '',
+    `${demotedByEmail} has removed your platform-admin access.`,
+    'Your active admin sessions have been signed out.',
+    'Your standard account is unchanged — you can still sign in at the customer dashboard.',
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+export const renderAdminChangeNoticeEmail = (
+  recipientFirstName: string,
+  summary: string
+): EmailMessage => ({
+  to: '',
+  subject: 'Platform-admin roster changed',
+  text: [
+    `Hi ${recipientFirstName},`,
+    '',
+    'A change to the ArkForecast platform-admin roster just occurred:',
+    '',
+    `  • ${summary}`,
+    '',
+    "You're receiving this because you are a platform admin.",
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+export const renderTermsBumpNoticeEmail = (
+  recipientFirstName: string,
+  previousVersion: string,
+  newVersion: string,
+  usersReset: number
+): EmailMessage => ({
+  to: '',
+  subject: 'ArkForecast terms of service version bumped',
+  text: [
+    `Hi ${recipientFirstName},`,
+    '',
+    `The platform Terms version was bumped from ${previousVersion} to ${newVersion}.`,
+    `${usersReset} user(s) will be prompted to re-accept on their next sign-in.`,
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+export const renderAdminInviteEmail = (
+  firstName: string,
+  inviterEmail: string,
+  acceptUrl: string
+): EmailMessage => ({
+  to: '',
+  subject: 'You are invited to be an ArkForecast platform admin',
+  text: [
+    `Hi ${firstName},`,
+    '',
+    `${inviterEmail} has invited you to join ArkForecast as a platform admin.`,
+    'Set your password and activate your account using the link below. The link expires in 7 days.',
+    '',
+    acceptUrl,
+    '',
+    'Admin access grants you console privileges across every customer account.',
+    "If you weren't expecting this invite, ignore this email.",
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});

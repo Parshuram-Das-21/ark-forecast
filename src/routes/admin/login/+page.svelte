@@ -7,6 +7,7 @@
     expired: boolean;
     locked: boolean;
     resetOk: boolean;
+    invited: boolean;
   };
   export let form: { errors?: Record<string, string>; values?: { email: string } } | null = null;
 
@@ -77,6 +78,11 @@
             {#if data.resetOk}
               <p class="mt-5 rounded-[12px] border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
                 Password updated. Please sign in with your new password.
+              </p>
+            {/if}
+            {#if data.invited}
+              <p class="mt-5 rounded-[12px] border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm font-medium text-[#166534]" role="status">
+                Your admin account is ready. Sign in to continue.
               </p>
             {/if}
 

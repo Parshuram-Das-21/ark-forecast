@@ -14,7 +14,8 @@ export const load = async ({ locals, cookies, url }) => {
     rememberedEmail: cookies.get(REMEMBER_EMAIL_COOKIE) ?? '',
     expired: url.searchParams.get('expired') === '1',
     locked: url.searchParams.get('locked') === '1',
-    resetOk: url.searchParams.get('reset') === '1'
+    resetOk: url.searchParams.get('reset') === '1',
+    invited: url.searchParams.get('invite') === '1'
   };
 };
 

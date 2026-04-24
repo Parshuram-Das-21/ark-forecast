@@ -51,9 +51,12 @@ export const load = async ({ url }) => {
 
   const target = await loadTargetByUserId(userId);
   if (!target) return { token, invite: null };
-  // Platform admins don't get invite-accept — they use the admin bootstrap
-  // path. Defence in depth in case a stale token predates a promotion.
-  if (target.isPlatformAdmin === 1) return { token: '', invite: null };
+  // NOTE: previously rejected `isPlatformAdmin === 1` here. That pre-dated
+  // the Week 5 admin-invite flow, which deliberately pre-flags new admins
+  // as platform admins before issuing the invite token so they land in
+  // the admin tier immediately on accept. The `status` check in the
+  // action below (`status !== 'invited'`) handles the stale-token-after-
+  // promotion case the old guard was trying to cover.
 
   return {
     token,
@@ -90,14 +93,19 @@ export const actions = {
 
     const pool = getArkDashboardPool();
     const conn = await pool.getConnection();
+    // Set inside the transaction, read after the redirect decision below.
+    let isPlatformAdminInvite = false;
     try {
       await conn.beginTransaction();
 
       // Load for update — invite accept must be idempotent-ish: if the
       // user flipped out of `invited` between peek and consume, bail.
+      // Also grab is_platform_admin so we know which login surface to
+      // bounce to afterwards (customer /login hard-rejects admin creds).
       const [rows] = await conn.query<InviteTarget[]>(
         `SELECT u.id, u.status, u.customer_id AS customerId,
-                c.status AS customerStatus
+                c.status AS customerStatus,
+                u.is_platform_admin AS isPlatformAdmin
            FROM users u
            LEFT JOIN customers c ON c.id = u.customer_id
            WHERE u.id = ? LIMIT 1 FOR UPDATE`,
@@ -120,6 +128,10 @@ export const actions = {
         await conn.query(`UPDATE customers SET status = 'active' WHERE id = ?`, [target.customerId]);
       }
       await conn.commit();
+
+      // Stash the admin flag outside the try/finally so we can branch
+      // the redirect below without another round-trip.
+      isPlatformAdminInvite = target.isPlatformAdmin === 1;
     } catch (err) {
       await conn.rollback();
       throw err;
@@ -131,6 +143,9 @@ export const actions = {
     // invited user, but clear anything just in case.
     await revokeAllUserSessions(userId);
 
-    throw redirect(303, '/login?invite=1');
+    // Route admin invitees to the admin login surface — the customer
+    // login deliberately rejects `is_platform_admin=1` credentials to
+    // avoid exposing admin accounts via the public form.
+    throw redirect(303, isPlatformAdminInvite ? '/admin/login?invite=1' : '/login?invite=1');
   }
 };

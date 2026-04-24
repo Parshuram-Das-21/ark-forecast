@@ -8,6 +8,7 @@ const config: Config = {
         bg: 'var(--color-bg)',
         surface: 'var(--color-surface)',
         'surface-elevated': 'var(--color-surface-elevated)',
+        'table-header': 'var(--color-table-header)',
         border: 'var(--color-border)',
         text: 'var(--color-text)',
         muted: 'var(--color-muted)',

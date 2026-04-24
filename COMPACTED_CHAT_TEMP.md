@@ -1,4 +1,4 @@
-# Compacted Chat — Ark Dashboard Auth System 
+# Compacted Chat — Ark Dashboard Auth System
 
 > Temporary file. Summary of the prior conversation after /compact.
 

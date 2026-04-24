@@ -156,7 +156,7 @@
   {:else}
     <div class="overflow-x-auto rounded-[12px] border border-border bg-surface">
       <table class="w-full min-w-[780px] text-left text-sm">
-        <thead class="bg-bg text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+        <thead class="bg-table-header text-xs font-semibold uppercase tracking-[0.08em] text-muted">
           <tr>
             <th class="px-4 py-3">Name</th>
             <th class="px-4 py-3">Email</th>

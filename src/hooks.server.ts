@@ -7,6 +7,7 @@ import {
 } from '$lib/server/auth/session';
 import { getAdminIdleTimeoutMs } from '$lib/server/admin/platformAdminService';
 import { auditEvent } from '$lib/server/admin/auditService';
+import { getActiveTermsVersion } from '$lib/server/admin/platformSettingsService';
 
 // ============================================================
 // Global auth gate.
@@ -44,6 +45,12 @@ const AUTH_FLOW_PATHS = [
   '/accept-invite'
 ];
 const AUTH_FLOW_PREFIXES = ['/signup/', '/reset-password/', '/admin/reset-password/', '/accept-invite/'];
+
+// Paths reachable by a user who has a valid MFA-passed session but
+// hasn't re-accepted the current Terms. Keeping this list tight is
+// the whole point of the gate — if you add an entry here, make sure
+// the user genuinely cannot take destructive action from it.
+const TERMS_GATE_EXEMPT: string[] = ['/accept-terms', '/api/auth/logout'];
 
 const isAuthFlow = (path: string): boolean => {
   if (AUTH_FLOW_PATHS.includes(path)) return true;
@@ -133,6 +140,17 @@ export const handle: Handle = async ({ event, resolve }) => {
   if (!session) throw redirect(303, '/login');
   if (!session.mfaPassed) {
     throw redirect(303, session.mfaEnrolled ? '/login/mfa' : '/account/mfa/setup');
+  }
+
+  // Tier 6a — Terms of Service gate (Week 5).
+  // Platform admins are exempt so a bump never locks them out of the
+  // console while they're trying to amend things. Exempt paths let
+  // the user reach the acceptance form and sign out.
+  if (!session.isPlatformAdmin && !TERMS_GATE_EXEMPT.includes(path)) {
+    const activeTerms = await getActiveTermsVersion();
+    if (session.termsVersion !== activeTerms) {
+      throw redirect(303, '/accept-terms');
+    }
   }
 
   return resolve(event);
