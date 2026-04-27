@@ -44,7 +44,7 @@ export const load = async ({ locals }) => {
 };
 
 export const actions = {
-  confirm: async ({ request, cookies, locals }) => {
+  confirm: async ({ request, locals }) => {
     if (!locals.session) throw error(401, 'No active session');
     const userId = locals.session.userId;
 
@@ -61,20 +61,32 @@ export const actions = {
       return fail(400, { error: message });
     }
 
-    // Enrollment verified — upgrade the partial session to fully authed so
-    // the user lands on /dashboard or /admin/dashboard once they click Done.
-    await markSessionMfaPassed(cookies);
-
+    // NOTE — do not markSessionMfaPassed here. The session stays partial
+    // until the user clicks "Continue" on the recovery-codes screen (the
+    // ?/ack action). Otherwise a refresh on the codes screen would land
+    // the user on /dashboard before they've acknowledged saving the codes.
     return {
       ok: true,
       recoveryCodes: result.recoveryCodes,
-      continueUrl: locals.session.isPlatformAdmin ? '/admin/dashboard' : '/dashboard'
+      continueUrl: '/dashboard'
     };
   },
 
+  ack: async ({ request, cookies, locals }) => {
+    if (!locals.session) throw error(401, 'No active session');
+    const state = await getMfaState(locals.session.userId);
+    if (!state.mfaEnrolled) {
+      return fail(403, { error: 'Finish enrollment before continuing.' });
+    }
+    const form = await request.formData();
+    if (form.get('acknowledged') !== '1') {
+      return fail(400, { error: 'Please confirm you have saved your recovery codes.' });
+    }
+    await markSessionMfaPassed(cookies);
+    throw redirect(303, '/dashboard');
+  },
+
   skip: async ({ locals }) => {
-    // Hook sets policy; skipping is not allowed. Explicit denial makes
-    // the intent legible to anyone reading the route.
     if (!locals.session) throw error(401, 'No active session');
     const state = await getMfaState(locals.session.userId);
     if (!state.mfaEnrolled) {

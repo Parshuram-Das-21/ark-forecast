@@ -1,9 +1,12 @@
 <script lang="ts">
   import { page } from '$app/stores';
 
+  // Terms tab intentionally hidden: ArkForecast has no public ToS yet, so the
+  // bump/re-accept flow would have nothing to consent to. Route + service stay
+  // in-tree — re-add `{ href: '/admin/settings/tos', label: 'Terms' }` once a
+  // published ToS exists, and flip TERMS_ENFORCEMENT_ENABLED in hooks.server.ts.
   const TABS = [
     { href: '/admin/settings/admins', label: 'Admins' },
-    { href: '/admin/settings/tos', label: 'Terms' },
     { href: '/admin/settings/domains', label: 'Domains' }
   ];
 </script>

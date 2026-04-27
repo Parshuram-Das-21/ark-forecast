@@ -238,7 +238,7 @@ export const actions = {
     await pool.query(`UPDATE users SET is_platform_admin = 1 WHERE id = ?`, [invite.userId]);
 
     const token = await issueInviteToken(invite.userId);
-    const url = `${PUBLIC_APP_URL}/accept-invite?token=${encodeURIComponent(token)}`;
+    const url = `${PUBLIC_APP_URL}/admin/accept-invite?token=${encodeURIComponent(token)}`;
     await getEmailService().send({
       ...renderAdminInviteEmail(invite.firstName, locals.session.email, url),
       to: invite.email

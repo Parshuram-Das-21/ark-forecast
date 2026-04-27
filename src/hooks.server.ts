@@ -39,18 +39,30 @@ const AUTH_FLOW_PATHS = [
   '/admin/login',
   '/admin/forgot-password',
   '/admin/reset-password',
+  '/admin/accept-invite',
   '/signup',
   '/forgot-password',
   '/reset-password',
   '/accept-invite'
 ];
-const AUTH_FLOW_PREFIXES = ['/signup/', '/reset-password/', '/admin/reset-password/', '/accept-invite/'];
+const AUTH_FLOW_PREFIXES = [
+  '/signup/',
+  '/reset-password/',
+  '/admin/reset-password/',
+  '/accept-invite/',
+  '/admin/accept-invite/'
+];
 
 // Paths reachable by a user who has a valid MFA-passed session but
 // hasn't re-accepted the current Terms. Keeping this list tight is
 // the whole point of the gate — if you add an entry here, make sure
 // the user genuinely cannot take destructive action from it.
-const TERMS_GATE_EXEMPT: string[] = ['/accept-terms', '/api/auth/logout'];
+const TERMS_GATE_EXEMPT: string[] = [
+  '/accept-terms',
+  '/admin/accept-terms',
+  '/api/auth/logout',
+  '/api/admin/auth/logout'
+];
 
 const isAuthFlow = (path: string): boolean => {
   if (AUTH_FLOW_PATHS.includes(path)) return true;
@@ -78,8 +90,10 @@ export const handle: Handle = async ({ event, resolve }) => {
   // Tier 2 — public allow-list
   if (isPublic(path)) return resolve(event);
 
-  // Auth-flow & logout APIs are always reachable
-  if (path.startsWith('/api/auth/')) return resolve(event);
+  // Auth-flow & logout APIs are always reachable. Customer endpoint is
+  // admin-unaware; admin endpoint enforces the admin gate itself, so we
+  // can let both pass the global hook.
+  if (path.startsWith('/api/auth/') || path.startsWith('/api/admin/auth/')) return resolve(event);
 
   // Admin auth flow pages live under /admin/* too — treat them as auth-flow,
   // not as the admin surface that requires a session. Handled by Tier 4 below.
@@ -87,7 +101,12 @@ export const handle: Handle = async ({ event, resolve }) => {
     path === '/admin/login' ||
     path === '/admin/forgot-password' ||
     path === '/admin/reset-password' ||
-    path.startsWith('/admin/reset-password/');
+    path.startsWith('/admin/reset-password/') ||
+    path === '/admin/accept-invite' ||
+    path.startsWith('/admin/accept-invite/') ||
+    path === '/admin/login/mfa' ||
+    path === '/admin/account/mfa/setup' ||
+    path.startsWith('/admin/account/mfa/setup/');
 
   // Tier 3 — platform-admin surface
   if (isAdminSurface(path) && !isAdminAuthFlow) {
@@ -128,11 +147,52 @@ export const handle: Handle = async ({ event, resolve }) => {
     return resolve(event);
   }
 
-  // Tier 5 — MFA transitional pages
+  // Tier 5a — admin MFA transitional pages. Partial admin sessions only.
+  if (
+    path === '/admin/login/mfa' ||
+    path === '/admin/account/mfa/setup' ||
+    path.startsWith('/admin/account/mfa/setup/')
+  ) {
+    if (!session) throw redirect(303, '/admin/login');
+    // Non-admins can't see the admin MFA surface exists.
+    if (!session.isPlatformAdmin) throw error(404, 'Not found');
+    if (session.mfaPassed) throw redirect(303, '/admin/dashboard');
+    if (path === '/admin/login/mfa' && !session.mfaEnrolled) {
+      throw redirect(303, '/admin/account/mfa/setup');
+    }
+    // After enrollment, mfaPassed flips only via the explicit ?/ack POST.
+    // A GET to the setup page (e.g. refresh) for an already-enrolled admin
+    // must NOT show a stale enrollment view — kick them to the challenge
+    // page so they can't bypass the recovery-codes acknowledgement.
+    if (
+      path !== '/admin/login/mfa' &&
+      session.mfaEnrolled &&
+      event.request.method === 'GET'
+    ) {
+      throw redirect(303, '/admin/login/mfa');
+    }
+    return resolve(event);
+  }
+
+  // Tier 5b — customer MFA transitional pages. Admin sessions get
+  // bounced to the admin twins so the surfaces never overlap.
   if (path === '/login/mfa' || path === '/account/mfa/setup' || path.startsWith('/account/mfa/setup/')) {
     if (!session) throw redirect(303, '/login');
-    if (session.mfaPassed) throw redirect(303, landingPathFor(session));
+    if (session.isPlatformAdmin) {
+      if (session.mfaPassed) throw redirect(303, '/admin/dashboard');
+      throw redirect(303, path === '/login/mfa' ? '/admin/login/mfa' : '/admin/account/mfa/setup');
+    }
+    if (session.mfaPassed) throw redirect(303, '/dashboard');
     if (path === '/login/mfa' && !session.mfaEnrolled) throw redirect(303, '/account/mfa/setup');
+    // Same reasoning as Tier 5a — refresh on the codes screen must not
+    // leak past the ack step.
+    if (
+      path !== '/login/mfa' &&
+      session.mfaEnrolled &&
+      event.request.method === 'GET'
+    ) {
+      throw redirect(303, '/login/mfa');
+    }
     return resolve(event);
   }
 
@@ -146,7 +206,12 @@ export const handle: Handle = async ({ event, resolve }) => {
   // Platform admins are exempt so a bump never locks them out of the
   // console while they're trying to amend things. Exempt paths let
   // the user reach the acceptance form and sign out.
-  if (!session.isPlatformAdmin && !TERMS_GATE_EXEMPT.includes(path)) {
+  // Disabled: ArkForecast has no published ToS yet, so forcing re-accept
+  // would redirect users to a form with nothing to consent to. Flip
+  // TERMS_ENFORCEMENT_ENABLED to true once a ToS is published, and
+  // re-add the Terms tab in src/routes/admin/settings/+layout.svelte.
+  const TERMS_ENFORCEMENT_ENABLED = false;
+  if (TERMS_ENFORCEMENT_ENABLED && !session.isPlatformAdmin && !TERMS_GATE_EXEMPT.includes(path)) {
     const activeTerms = await getActiveTermsVersion();
     if (session.termsVersion !== activeTerms) {
       throw redirect(303, '/accept-terms');

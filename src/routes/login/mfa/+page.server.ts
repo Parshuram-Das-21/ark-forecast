@@ -6,7 +6,6 @@ import {
   incrementAuthFailures,
   isUserLocked
 } from '$lib/server/auth/authService';
-import { auditEvent } from '$lib/server/admin/auditService';
 
 // Shared helper: destroy the partial session and bounce to /login with
 // the lockout banner visible. Keeps the user from lingering on a broken
@@ -61,20 +60,6 @@ export const actions = {
 
     await clearAuthFailures(userId);
     await markSessionMfaPassed(cookies);
-
-    // Platform admins land on /admin/dashboard — log the admin login.
-    if (locals.session.isPlatformAdmin) {
-      await auditEvent({
-        actorUserId: userId,
-        targetUserId: userId,
-        eventType: 'session.admin_login',
-        metadata: { method: mode === 'recovery' ? 'recovery_code' : 'totp' },
-        ip: request.headers.get('x-forwarded-for') ?? undefined,
-        userAgent: request.headers.get('user-agent') ?? undefined
-      });
-      throw redirect(303, '/admin/dashboard');
-    }
-
     throw redirect(303, '/dashboard');
   }
 };

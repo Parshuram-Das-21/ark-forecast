@@ -70,7 +70,7 @@ export const actions = {
         ip: getClientAddress()
       });
       const needsEnrollment = !user?.mfaEnrolled;
-      throw redirect(303, needsEnrollment ? '/account/mfa/setup' : '/login/mfa');
+      throw redirect(303, needsEnrollment ? '/admin/account/mfa/setup' : '/admin/login/mfa');
     }
 
     if (result.reason === 'locked') {

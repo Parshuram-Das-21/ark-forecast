@@ -43,7 +43,7 @@
       <button
         type="submit"
         disabled={password.length < 12 || password !== confirmPassword}
-        class="w-full rounded-full bg-[#4338ca] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        class="w-full rounded-full bg-[#4338ca] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3730a3] disabled:cursor-not-allowed disabled:bg-[#a5a3d4] disabled:hover:bg-[#a5a3d4]"
       >
         Update password
       </button>

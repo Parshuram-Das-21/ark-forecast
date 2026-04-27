@@ -8,11 +8,19 @@
   };
 
   // Admin auth-flow pages render their own chrome (AdminAuthPanel) — skip
-  // the sidebar shell for them.
+  // the sidebar shell for them. Must mirror isAdminAuthFlow in
+  // +layout.server.ts so the shell isn't rendered without session data.
+  $: path = $page.url.pathname;
   $: isAuthFlowPage =
-    $page.url.pathname === '/admin/login' ||
-    $page.url.pathname === '/admin/forgot-password' ||
-    $page.url.pathname.startsWith('/admin/reset-password');
+    path === '/admin/login' ||
+    path === '/admin/forgot-password' ||
+    path === '/admin/login/mfa' ||
+    path === '/admin/account/mfa/setup' ||
+    path === '/admin/accept-invite' ||
+    path === '/admin/accept-terms' ||
+    path.startsWith('/admin/reset-password') ||
+    path.startsWith('/admin/accept-invite/') ||
+    path.startsWith('/admin/account/mfa/setup/');
 </script>
 
 {#if isAuthFlowPage}

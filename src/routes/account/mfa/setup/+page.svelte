@@ -57,7 +57,7 @@
           <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">1</span>
           <div class="flex-1">
             <p class="text-sm font-semibold text-text">Scan this QR code</p>
-            <div class="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <div class="mt-3 flex flex-col items-start gap-3">
               <img src={data.qrDataUrl} alt="ArkForecast MFA QR code" class="rounded-[8px] border border-border bg-white p-2" />
               <div class="text-xs text-muted">
                 <p>Or enter this code manually:</p>
@@ -81,7 +81,7 @@
               <button
                 type="submit"
                 disabled={code.length !== 6}
-                class="w-full rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                class="w-full rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1f6cd9] disabled:cursor-not-allowed disabled:bg-[#9ec0f5] disabled:hover:bg-[#9ec0f5]"
               >
                 Verify and enable
               </button>
@@ -106,10 +106,10 @@
         to sign in if you lose access to your authenticator. <strong class="text-text">We will never show them again.</strong>
       </p>
 
-      <div class="mt-6 rounded-[12px] border border-border bg-bg p-4">
+      <div class="mt-6 rounded-[12px] border border-[#2c7df7]/20 bg-surface-elevated p-4 shadow-sm ring-1 ring-[#2c7df7]/5">
         <div class="grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-sm text-text">
           {#each form.recoveryCodes ?? [] as code, i}
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 rounded-md px-2 py-1 transition hover:bg-[#2c7df7]/5">
               <span class="w-5 text-right text-xs text-muted">{i + 1}.</span>
               <code class="select-all tracking-wider">{code}</code>
             </div>
@@ -121,14 +121,14 @@
         <button
           type="button"
           on:click={downloadCodes}
-          class="rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-text"
+          class="rounded-full border border-border bg-surface-elevated px-5 py-2.5 text-sm font-semibold text-text transition hover:border-accent hover:text-accent"
         >
           Download .txt
         </button>
         <button
           type="button"
           on:click={() => navigator.clipboard.writeText((form?.recoveryCodes ?? []).join('\n'))}
-          class="rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-text"
+          class="rounded-full border border-border bg-surface-elevated px-5 py-2.5 text-sm font-semibold text-text transition hover:border-accent hover:text-accent"
         >
           Copy all
         </button>
@@ -139,15 +139,16 @@
         <span class="text-text">I've saved these recovery codes in a safe place.</span>
       </label>
 
-      <a
-        href={form?.continueUrl ?? '/dashboard'}
-        aria-disabled={!codesSaved}
-        class="mt-4 inline-block w-full rounded-full bg-accent px-5 py-3 text-center text-sm font-semibold text-white"
-        class:pointer-events-none={!codesSaved}
-        class:opacity-50={!codesSaved}
-      >
-        Continue to dashboard
-      </a>
+      <form method="POST" action="?/ack" class="mt-4">
+        <input type="hidden" name="acknowledged" value={codesSaved ? '1' : ''} />
+        <button
+          type="submit"
+          disabled={!codesSaved}
+          class="w-full rounded-full bg-accent px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#1f6cd9] disabled:cursor-not-allowed disabled:bg-[#9ec0f5] disabled:hover:bg-[#9ec0f5]"
+        >
+          Continue to dashboard
+        </button>
+      </form>
     </section>
   {/if}
 </SplitPanelLayout>

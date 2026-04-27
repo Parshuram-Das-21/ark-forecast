@@ -1,24 +1,36 @@
-import { redirect } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { listPendingApprovals } from '$lib/server/auth/approvalService';
 
+const ADMIN_AUTH_FLOW_PATHS = [
+  '/admin/login',
+  '/admin/forgot-password',
+  '/admin/login/mfa',
+  '/admin/account/mfa/setup',
+  '/admin/accept-invite',
+  '/admin/accept-terms'
+];
+const ADMIN_AUTH_FLOW_PREFIXES = [
+  '/admin/reset-password',
+  '/admin/accept-invite/',
+  '/admin/account/mfa/setup/'
+];
+
+const isAdminAuthFlow = (path: string): boolean =>
+  ADMIN_AUTH_FLOW_PATHS.includes(path) ||
+  ADMIN_AUTH_FLOW_PREFIXES.some((p) => path.startsWith(p));
+
 export const load = async ({ locals, url }) => {
-  // Admin auth-flow pages (login, forgot-password, reset-password) are
-  // handled by the hook as Tier 4 auth-flow. The layout must not interfere
-  // with them — return an empty payload so the page renders without the
-  // admin shell.
-  if (
-    url.pathname === '/admin/login' ||
-    url.pathname === '/admin/forgot-password' ||
-    url.pathname.startsWith('/admin/reset-password')
-  ) {
+  // Admin auth-flow pages (login, password reset, MFA setup/challenge,
+  // invite acceptance, terms acceptance) are handled by the hook. The
+  // layout must not interfere — return an empty payload so the page
+  // renders without the admin shell.
+  if (isAdminAuthFlow(url.pathname)) {
     return {};
   }
 
   // Belt-and-suspenders: hook already 404s non-admins, but guard here too.
-  // Use error(404) not redirect — redirecting leaks the route's existence
-  // and is what causes the loop.
   if (!locals.session?.isPlatformAdmin || !locals.session.mfaPassed) {
-    throw redirect(404, 'Not found');
+    throw error(404, 'Not found');
   }
 
   const pending = await listPendingApprovals();

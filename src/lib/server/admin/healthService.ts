@@ -1,4 +1,5 @@
 import type { RowDataPacket } from 'mysql2/promise';
+import { env } from '$env/dynamic/private';
 import { getArkDashboardPool } from '$lib/server/db/mysql';
 
 // ============================================================
@@ -124,7 +125,10 @@ const checkEmail = (): Promise<HealthCheck> =>
     // Instead we report provider configuration: ok if a provider name is
     // set, unknown otherwise. Swap this for a real provider call when
     // SES / Postmark is integrated.
-    const provider = process.env.ARK_EMAIL_PROVIDER ?? 'console';
+    // Use $env/dynamic/private so .env values are picked up in dev
+    // (process.env only sees shell-exported vars, not .env file values).
+    const raw = env.ARK_EMAIL_PROVIDER?.trim();
+    const provider = raw && raw !== '' ? raw : 'console';
     if (provider === 'console') {
       return {
         status: 'degraded',

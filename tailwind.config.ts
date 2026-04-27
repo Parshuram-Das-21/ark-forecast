@@ -18,8 +18,8 @@ const config: Config = {
         danger: 'var(--color-danger)'
       },
       fontFamily: {
-        sans: ['Inter', '"Segoe UI"', 'Arial', 'Helvetica', 'sans-serif'],
-        display: ['Inter', '"Segoe UI"', 'Arial', 'Helvetica', 'sans-serif']
+        sans: ['Inter', '"Inter Fallback"', '"Segoe UI"', 'Arial', 'Helvetica', 'sans-serif'],
+        display: ['Inter', '"Inter Fallback"', '"Segoe UI"', 'Arial', 'Helvetica', 'sans-serif']
       },
       boxShadow: {
         panel: '0 20px 45px rgba(15, 23, 42, 0.08)'

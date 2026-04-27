@@ -10,7 +10,25 @@
     url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
   font-style: normal;
   font-weight: 100 900;
-  font-display: block;
+  /* `swap` shows text immediately in the fallback, then swaps to Inter
+     once it loads. The fallback below is metric-matched to Inter so the
+     swap is layout-neutral — no FOIT, no visible reflow. */
+  font-display: swap;
+}
+
+/* Metric-matched fallback. Renders as Arial but with size/ascent/descent
+   adjustments that mirror Inter's box, so the moment Inter takes over
+   there's no shift in line-height or character width.
+   Numbers from rsms/inter font-metrics tooling. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica'), local('sans-serif');
+  font-style: normal;
+  font-weight: 100 900;
+  size-adjust: 107.4%;
+  ascent-override: 90%;
+  descent-override: 22.43%;
+  line-gap-override: 0%;
 }
 
 :root {
@@ -64,12 +82,11 @@
 html,
 body {
   @apply m-0 min-h-full bg-bg font-sans text-text;
-  font-family: 'Inter', 'Segoe UI', Arial, Helvetica, sans-serif;
+  font-family: 'Inter', 'Inter Fallback', 'Segoe UI', Arial, Helvetica, sans-serif;
 }
 
 html {
   font-size: 16px;
-  scrollbar-gutter: stable;
 }
 
 body {
@@ -88,7 +105,7 @@ textarea,
 button {
   -webkit-tap-highlight-color: transparent;
   font-size: inherit;
-  font-family: 'Inter', 'Segoe UI', Arial, Helvetica, sans-serif;
+  font-family: 'Inter', 'Inter Fallback', 'Segoe UI', Arial, Helvetica, sans-serif;
 }
 
 .app-page-title {

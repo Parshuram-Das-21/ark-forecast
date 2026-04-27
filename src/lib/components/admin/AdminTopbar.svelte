@@ -7,11 +7,20 @@
   export let onMenuToggle: (() => void) | undefined = undefined;
 
   let menuOpen = false;
+  let menuRef: HTMLDivElement;
   const toggle = () => (menuOpen = !menuOpen);
+
+  const handleWindowClick = (e: MouseEvent) => {
+    if (!menuOpen) return;
+    if (menuRef && !menuRef.contains(e.target as Node)) menuOpen = false;
+  };
+  const handleKeydown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && menuOpen) menuOpen = false;
+  };
 
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      await fetch('/api/admin/auth/logout', { method: 'POST', credentials: 'same-origin' });
     } finally {
       window.location.href = '/admin/login';
     }
@@ -23,6 +32,8 @@
     return `${a}${b}`.toUpperCase() || '·';
   })();
 </script>
+
+<svelte:window on:click={handleWindowClick} on:keydown={handleKeydown} />
 
 <header class="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-6">
   <div class="flex min-w-0 items-center gap-3">
@@ -44,7 +55,7 @@
     <span class="hidden text-xs text-muted sm:inline">All actions are audited.</span>
   </div>
 
-  <div class="relative shrink-0">
+  <div class="relative shrink-0" bind:this={menuRef}>
     <button
       type="button"
       class="flex items-center gap-2 rounded-full border border-border px-2 py-1 text-sm"

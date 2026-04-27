@@ -1,19 +1,10 @@
 import { json } from '@sveltejs/kit';
 import { destroyUserSession } from '$lib/server/auth/session';
-import { auditEvent } from '$lib/server/admin/auditService';
 
-export const POST = async ({ cookies, locals, request, getClientAddress }) => {
-  // If a platform admin is signing out, capture it in the audit log.
-  // Read before destroying so locals.session is still populated.
-  if (locals.session?.isPlatformAdmin) {
-    await auditEvent({
-      actorUserId: locals.session.userId,
-      targetUserId: locals.session.userId,
-      eventType: 'session.admin_logout',
-      ip: getClientAddress(),
-      userAgent: request.headers.get('user-agent') ?? undefined
-    });
-  }
+// Customer logout. Platform admins sign out via /api/admin/auth/logout
+// (which audit-logs the admin session destruction); this endpoint stays
+// admin-unaware so the customer surface never branches on admin state.
+export const POST = async ({ cookies }) => {
   await destroyUserSession(cookies);
   return json({ ok: true });
 };

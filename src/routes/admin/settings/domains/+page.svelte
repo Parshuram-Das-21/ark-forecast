@@ -117,7 +117,7 @@
     <header class="border-b border-border px-5 py-3">
       <h2 class="font-display text-base font-semibold text-text">Approved domains ({data.domains.length})</h2>
       <p class="text-xs text-muted">
-        Signups from these domains can be auto-approved by the rules engine (Phase 3D).
+        Signups from these domains can be auto-approved by the rules engine (This is still in development phase as this functionality usage needs brainstorming).
       </p>
     </header>
 
