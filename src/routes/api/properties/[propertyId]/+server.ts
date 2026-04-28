@@ -14,6 +14,7 @@ const propertyInputSchema = z.object({
   city: z.string().trim().min(1),
   state: z.string().trim().min(1),
   country: z.string().trim().min(1),
+  zip: z.string().trim().nullable(),
   propertyType: z.string().trim().nullable(),
   propertySubtype: z.string().trim().nullable(),
   areaSqFt: z.number().nullable(),

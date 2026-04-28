@@ -224,3 +224,12 @@ textarea::placeholder {
 .eyebrow {
   @apply text-[10px] font-semibold uppercase tracking-[0.16em] text-muted;
 }
+
+.required-mark {
+  font-size: 0.9em;
+  color: #dc2626;
+}
+
+:root.dark .required-mark {
+  color: #ffffff;
+}

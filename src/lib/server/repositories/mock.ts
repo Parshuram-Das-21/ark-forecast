@@ -173,6 +173,15 @@ export const mockServiceRequestRepository: ServiceRequestRepository = {
   list(): Promise<typeof mockServiceRequests> {
     return Promise.resolve(mockServiceRequests);
   },
+  create() {
+    return Promise.resolve({ id: Date.now() });
+  },
+  listAll() {
+    return Promise.resolve([]);
+  },
+  markCompleted() {
+    return Promise.resolve();
+  },
   createDamageReportRequest(input: DamageReportRequestInput) {
     return Promise.resolve({
       id: Date.now()

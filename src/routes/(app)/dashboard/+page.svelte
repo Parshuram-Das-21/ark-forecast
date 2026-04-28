@@ -45,19 +45,34 @@
         ? "Medium Risk"
         : "Low Risk";
 
+  const riskGaugeCenterX = 120;
+  const riskGaugeCenterY = 128;
+  const riskGaugeRadius = 82;
+  const riskScoreClamped = Math.max(
+    0,
+    Math.min(100, data.metrics.portfolioRiskScore ?? 0),
+  );
+  const riskGaugeAngleDeg = 180 - (riskScoreClamped / 100) * 180;
+  const riskGaugeAngleRad = (riskGaugeAngleDeg * Math.PI) / 180;
+  const riskGaugeEndX =
+    riskGaugeCenterX + riskGaugeRadius * Math.cos(riskGaugeAngleRad);
+  const riskGaugeEndY =
+    riskGaugeCenterY - riskGaugeRadius * Math.sin(riskGaugeAngleRad);
+  const riskGaugeArcPath = `M${riskGaugeCenterX - riskGaugeRadius} ${riskGaugeCenterY} A${riskGaugeRadius} ${riskGaugeRadius} 0 0 1 ${riskGaugeEndX.toFixed(2)} ${riskGaugeEndY.toFixed(2)}`;
+
   let atRiskPage = 0;
 
-  const actionButtons = [
-    "Request Site Visit",
-    "Request Insurance Quote",
-    "Request Property Tax Consult",
-    "Request Legal Advice",
-    "Request Insurance Policy Review",
-    "Request Emergency Repair Services",
-    "Request HVAC Services",
-    "Order Custom Damage Reports",
-    "Request Plumbing Services",
-    "Request Funding",
+  const actionButtons: { label: string; slug: string }[] = [
+    { label: 'Request Site Visit', slug: 'site-visit' },
+    { label: 'Request Insurance Quote', slug: 'insurance-quote' },
+    { label: 'Request Property Tax Consult', slug: 'property-tax-consult' },
+    { label: 'Request Legal Advice', slug: 'legal-advice' },
+    { label: 'Request Insurance Policy Review', slug: 'insurance-policy-review' },
+    { label: 'Request Emergency Repair Services', slug: 'emergency-repair' },
+    { label: 'Request HVAC Services', slug: 'hvac-services' },
+    { label: 'Order Custom Damage Reports', slug: 'custom-damage-reports' },
+    { label: 'Request Plumbing Services', slug: 'plumbing-services' },
+    { label: 'Request Funding', slug: 'funding' },
   ];
 
   const eventTypes = [
@@ -517,13 +532,15 @@
             stroke-width="24"
             stroke-linecap="butt"
           />
-          <path
-            d="M38 128 A82 82 0 0 1 96 50"
-            fill="none"
-            stroke="url(#riskGradient)"
-            stroke-width="24"
-            stroke-linecap="butt"
-          />
+          {#if riskScoreClamped > 0}
+            <path
+              d={riskGaugeArcPath}
+              fill="none"
+              stroke="url(#riskGradient)"
+              stroke-width="24"
+              stroke-linecap="butt"
+            />
+          {/if}
           <text
             x="120"
             y="122"
@@ -630,11 +647,13 @@
   <section
     class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-stretch"
   >
-    <article class="panel h-full px-5 py-4 lg:min-h-[566px]">
+    <article
+      class="panel flex h-full flex-col px-5 py-4 lg:min-h-[566px]"
+    >
       <h2 class="dashboard-panel-title font-semibold leading-tight text-text">
         At-risk Properties
       </h2>
-      <div class="mt-6 space-y-5">
+      <div class="mt-6 flex-1 space-y-5">
         {#if pagedAtRiskProperties.length}
           {#each pagedAtRiskProperties as property, index}
             <div class="flex items-center gap-4">
@@ -763,30 +782,30 @@
           </div>
         </div>
         <div class="mt-1 pb-1">
-          <svg
-            viewBox={`0 0 ${monthlyChartWidth} 210`}
-            class="h-[186px] w-full"
-          >
-            {#each recentAlertsTicks as tick}
-              <line
-                x1={recentAlertsChartLeft}
-                y1={tick.y}
-                x2={recentAlertsChartRight}
-                y2={tick.y}
-                stroke="rgba(138,151,170,.25)"
-                stroke-width="1"
-              ></line>
-              <text
-                x={monthlyChartWidth - 34}
-                y={tick.y + 4}
-                text-anchor="middle"
-                fill="var(--color-muted)"
-                class="dashboard-chart-tick"
-              >
-                {tick.value}
-              </text>
-            {/each}
-            {#if visibleMonthlyBars.length}
+          {#if visibleMonthlyBars.length}
+            <svg
+              viewBox={`0 0 ${monthlyChartWidth} 210`}
+              class="h-[186px] w-full"
+            >
+              {#each recentAlertsTicks as tick}
+                <line
+                  x1={recentAlertsChartLeft}
+                  y1={tick.y}
+                  x2={recentAlertsChartRight}
+                  y2={tick.y}
+                  stroke="rgba(138,151,170,.25)"
+                  stroke-width="1"
+                ></line>
+                <text
+                  x={monthlyChartWidth - 34}
+                  y={tick.y + 4}
+                  text-anchor="middle"
+                  fill="var(--color-muted)"
+                  class="dashboard-chart-tick"
+                >
+                  {tick.value}
+                </text>
+              {/each}
               {#each visibleMonthlyBars as month, index}
                 <rect
                   x={28 + index * monthlyBarStep}
@@ -833,18 +852,16 @@
               >
                 NUMBER OF ALERTS
               </text>
-            {:else}
-              <text
-                x={monthlyChartWidth / 2}
-                y="120"
-                text-anchor="middle"
-                fill="var(--color-muted)"
-                class="dashboard-meta-text"
-              >
+            </svg>
+          {:else}
+            <div
+              class="flex h-[186px] w-full items-center justify-center px-4 text-center"
+            >
+              <p class="dashboard-meta-text font-medium text-muted">
                 No recent alerts are available yet.
-              </text>
-            {/if}
-          </svg>
+              </p>
+            </div>
+          {/if}
         </div>
       </article>
 
@@ -998,9 +1015,9 @@
   </section>
 
   <section class="mb-10 mt-4 grid gap-2 sm:grid-cols-2 xl:flex xl:flex-wrap">
-    {#each actionButtons as label}
+    {#each actionButtons as { label, slug }}
       <a
-        href="/actions"
+        href={`/actions?service=${slug}`}
         class="inline-flex min-h-[48px] items-center justify-center rounded-[6px] bg-[var(--card-blue)] px-[22px] py-[12px] text-center dashboard-button-text font-semibold leading-snug text-white"
       >
         {label}

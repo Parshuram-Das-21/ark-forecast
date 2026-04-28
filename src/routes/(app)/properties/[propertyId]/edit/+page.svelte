@@ -70,6 +70,7 @@
     label
   }));
   let imageInput: HTMLInputElement | null = null;
+  let imageDragActive = $state(false);
   let imagePreviewUrl = $state(property.imageUrl ?? '');
   let cropImageSrc = $state('');
   let cropImageName = $state('');
@@ -85,6 +86,8 @@
     street1: property.street1 ?? '',
     street2: property.street2 ?? '',
     city: property.city ?? '',
+    zip: property.zip ?? '',
+    zipError: '',
     state: property.state ?? '',
     country: property.country ?? 'United States',
     propertyType: property.propertyType ?? '',
@@ -154,6 +157,28 @@
     }
   }
 
+  function handleImageDrop(event: DragEvent) {
+    event.preventDefault();
+    imageDragActive = false;
+    const file = event.dataTransfer?.files?.[0] ?? null;
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      form.saveError = 'Please choose a valid image file.';
+      return;
+    }
+
+    readFileAsDataUrl(file)
+      .then((dataUrl) => {
+        cropImageSrc = dataUrl;
+        cropImageName = file.name;
+        form.saveError = '';
+      })
+      .catch((error) => {
+        form.saveError = error instanceof Error ? error.message : 'Unable to read property image.';
+      });
+  }
+
   function saveCroppedImage(payload: {
     dataUrl: string;
     filename: string;
@@ -169,11 +194,22 @@
     }
   }
 
+  function handleZipInput(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    form.zip = input.value.replace(/\D/g, '').slice(0, 5);
+    form.zipError = '';
+  }
+
   async function saveProperty() {
     form.saveError = '';
 
-    if (!form.propertyName || !form.street1 || !form.city || !form.state || !form.country) {
+    if (!form.propertyName || !form.street1 || !form.city || !form.zip || !form.state || !form.country) {
       form.saveError = 'Please fill in all required property fields.';
+      return;
+    }
+
+    if (!/^\d{5}$/.test(form.zip)) {
+      form.zipError = 'Enter a valid 5-digit US zip code';
       return;
     }
 
@@ -190,6 +226,7 @@
           street1: form.street1,
           street2: form.street2 || null,
           city: form.city,
+          zip: form.zip || null,
           state: form.state,
           country: form.country,
           propertyType: form.propertyType || null,
@@ -246,215 +283,255 @@
   </div>
 
   <section class="relative overflow-hidden rounded-[8px] border border-border bg-surface">
-    <div class="p-4 sm:p-5">
-      <form class="space-y-4">
-        <div class="grid gap-4 xl:grid-cols-2">
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Property Name*</span>
-            <input bind:value={form.propertyName} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
+    <div class="p-4 sm:p-6">
+      <form class="space-y-8">
 
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Street 1*</span>
-            <input bind:value={form.street1} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Street 2 (optional)</span>
-            <input bind:value={form.street2} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">City*</span>
-            <input bind:value={form.city} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">State*</span>
-            <SelectField
-              bind:value={form.state}
-              options={stateOptions}
-              placeholder=""
-              buttonClass="relative h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 pr-9 text-left text-[14px] text-text outline-none"
-              menuClass="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-[8px] border border-border bg-surface shadow-[0_14px_30px_rgba(15,23,42,0.14)]"
-              optionClass="block w-full px-3 py-2.5 text-left text-[14px] text-text transition hover:bg-bg"
-              selectedOptionClass="bg-bg"
-            />
-          </label>
-
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Country*</span>
-            <SelectField
-              bind:value={form.country}
-              options={countryOptions}
-              placeholder=""
-              buttonClass="relative h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 pr-9 text-left text-[14px] text-text outline-none"
-              menuClass="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-[8px] border border-border bg-surface shadow-[0_14px_30px_rgba(15,23,42,0.14)]"
-              optionClass="block w-full px-3 py-2.5 text-left text-[14px] text-text transition hover:bg-bg"
-              selectedOptionClass="bg-bg"
-            />
-          </label>
-
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Property Type</span>
-            <SelectField
-              bind:value={form.propertyType}
-              options={propertyTypeOptions}
-              placeholder=""
-              buttonClass="relative h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 pr-9 text-left text-[14px] text-text outline-none"
-              menuClass="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-[8px] border border-border bg-surface shadow-[0_14px_30px_rgba(15,23,42,0.14)]"
-              optionClass="block w-full px-3 py-2.5 text-left text-[14px] text-text transition hover:bg-bg"
-              selectedOptionClass="bg-bg"
-            />
-          </label>
-
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Property Sub Type</span>
-            <input bind:value={form.propertySubtype} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Year Built</span>
-            <input bind:value={form.yearBuilt} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Area (square feet)</span>
-            <input bind:value={form.areaSqFt} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Property Valuation (example: 4000000)</span>
-            <input bind:value={form.valuation} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-        </div>
-
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">FIPS</span>
-            <input bind:value={form.fips} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Lot Size</span>
-            <input bind:value={form.lotSize} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Building Area</span>
-            <input bind:value={form.buildingArea} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Net Rentable Area</span>
-            <input bind:value={form.netRentableArea} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Assessed Land Value</span>
-            <input bind:value={form.assessedLandValue} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Assessed Improvement Value</span>
-            <input bind:value={form.assessedImprovementValue} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Total Assessed Value</span>
-            <input bind:value={form.totalAssessedValue} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Total Market Value</span>
-            <input bind:value={form.totalMarketValue} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Market Value Land</span>
-            <input bind:value={form.marketValueLand} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Market Value Improvement</span>
-            <input bind:value={form.marketValueImprovement} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Standardized Land Use Code</span>
-            <input bind:value={form.standardizedLandUseCode} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Account Number</span>
-            <input bind:value={form.accountNumber} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
-          </label>
-          <label class="block md:col-span-2 xl:col-span-3">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Account Address</span>
-            <textarea bind:value={form.accountAddress} class="min-h-[72px] w-full rounded-[4px] border border-border bg-surface-elevated px-3 py-3 text-[14px] text-text outline-none"></textarea>
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Acc Parcel State County</span>
-            <textarea bind:value={form.accParcelStateCounty} class="min-h-[72px] w-full rounded-[4px] border border-border bg-surface-elevated px-3 py-3 text-[14px] text-text outline-none"></textarea>
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Legal Brief Description</span>
-            <textarea bind:value={form.legalBriefDescription} class="min-h-[72px] w-full rounded-[4px] border border-border bg-surface-elevated px-3 py-3 text-[14px] text-text outline-none"></textarea>
-          </label>
-          <label class="block md:col-span-2 xl:col-span-3">
-            <span class="mb-2 block text-[14px] font-semibold text-text">Legal Brief Full Description</span>
-            <textarea bind:value={form.legalBriefFullDescription} class="min-h-[92px] w-full rounded-[4px] border border-border bg-surface-elevated px-3 py-3 text-[14px] text-text outline-none"></textarea>
-          </label>
-        </div>
-
-        <label class="block">
-          <span class="mb-2 block text-[14px] font-semibold text-text">Notes</span>
-          <textarea bind:value={form.notes} class="min-h-[92px] w-full rounded-[4px] border border-border bg-surface-elevated px-3 py-3 text-[14px] text-text outline-none"></textarea>
-        </label>
-
+        <!-- Section: Property Information -->
         <div>
-          <span class="mb-2 block text-[14px] font-semibold text-text">Property Image</span>
-          <input
-            bind:this={imageInput}
-            type="file"
-            accept="image/png,image/jpeg,image/jpg,image/webp,image/jp2,image/j2k"
-            class="hidden"
-            onchange={handleImageSelection}
-          />
-          <div class="rounded-[6px] border border-dashed border-border px-4 py-5">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-[4px] bg-bg text-muted">
-                  <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current stroke-[1.8]">
-                    <rect x="4" y="5" width="16" height="14" rx="2"></rect>
-                    <circle cx="9" cy="10" r="1.5"></circle>
-                    <path d="m20 15-4.5-4.5-5.5 5.5"></path>
-                  </svg>
-                </div>
-                <div class="text-[14px]">
-                  {#if imagePreviewUrl}
-                    <p class="font-semibold text-text">Current property image</p>
-                    <div class="mt-2 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        class="inline-flex items-center text-[14px] font-semibold text-[var(--card-blue)]"
-                        onclick={() => imageInput?.click()}
-                      >
-                        Replace image
-                      </button>
-                      <p class="text-[12px] text-muted">Supports JPG, JPEG2000, PNG</p>
+          <p class="mb-4 text-[12px] font-extrabold tracking-[0.06em] text-text">PROPERTY INFORMATION</p>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="block sm:col-span-2">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Property Name<sup class="required-mark">*</sup></span>
+              <input bind:value={form.propertyName} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Street 1<sup class="required-mark">*</sup></span>
+              <input bind:value={form.street1} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Street 2 (optional)</span>
+              <input bind:value={form.street2} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">City<sup class="required-mark">*</sup></span>
+              <input bind:value={form.city} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Zip Code<sup class="required-mark">*</sup></span>
+              <input
+                bind:value={form.zip}
+                oninput={handleZipInput}
+                maxlength={5}
+                inputmode="numeric"
+                class="h-10 w-full rounded-[4px] border bg-surface-elevated px-3 text-[14px] text-text outline-none {form.zipError ? 'border-danger' : 'border-border'}"
+              />
+              {#if form.zipError}
+                <p class="mt-1 text-[12px] text-danger">{form.zipError}</p>
+              {/if}
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">State<sup class="required-mark">*</sup></span>
+              <SelectField
+                bind:value={form.state}
+                options={stateOptions}
+                placeholder=""
+                buttonClass="relative h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 pr-9 text-left text-[14px] text-text outline-none"
+                menuClass="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-[8px] border border-border bg-surface shadow-[0_14px_30px_rgba(15,23,42,0.14)]"
+                optionClass="block w-full px-3 py-2.5 text-left text-[14px] text-text transition hover:bg-bg"
+                selectedOptionClass="bg-bg"
+              />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Country<sup class="required-mark">*</sup></span>
+              <SelectField
+                bind:value={form.country}
+                options={countryOptions}
+                placeholder=""
+                buttonClass="relative h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 pr-9 text-left text-[14px] text-text outline-none"
+                menuClass="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-[8px] border border-border bg-surface shadow-[0_14px_30px_rgba(15,23,42,0.14)]"
+                optionClass="block w-full px-3 py-2.5 text-left text-[14px] text-text transition hover:bg-bg"
+                selectedOptionClass="bg-bg"
+              />
+            </label>
+          </div>
+        </div>
+
+        <hr class="border-border" />
+
+        <!-- Section: Property Details -->
+        <div>
+          <p class="mb-4 text-[12px] font-extrabold tracking-[0.06em] text-text">PROPERTY DETAILS</p>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Property Type</span>
+              <SelectField
+                bind:value={form.propertyType}
+                options={propertyTypeOptions}
+                placeholder=""
+                buttonClass="relative h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 pr-9 text-left text-[14px] text-text outline-none"
+                menuClass="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-[8px] border border-border bg-surface shadow-[0_14px_30px_rgba(15,23,42,0.14)]"
+                optionClass="block w-full px-3 py-2.5 text-left text-[14px] text-text transition hover:bg-bg"
+                selectedOptionClass="bg-bg"
+              />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Property Sub Type</span>
+              <input bind:value={form.propertySubtype} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Year Built</span>
+              <input bind:value={form.yearBuilt} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Area (square feet)</span>
+              <input bind:value={form.areaSqFt} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block sm:col-span-2">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Property Valuation (example: 4000000)</span>
+              <input bind:value={form.valuation} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+          </div>
+        </div>
+
+        <hr class="border-border" />
+
+        <!-- Section: Assessment & Tax Data -->
+        <div>
+          <p class="mb-1 text-[12px] font-extrabold tracking-[0.06em] text-text">ASSESSMENT & TAX DATA</p>
+          <p class="mb-4 text-[12px] text-muted">Optional fields populated from tax records and assessor data.</p>
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">FIPS</span>
+              <input bind:value={form.fips} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Lot Size</span>
+              <input bind:value={form.lotSize} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Building Area</span>
+              <input bind:value={form.buildingArea} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Net Rentable Area</span>
+              <input bind:value={form.netRentableArea} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Assessed Land Value</span>
+              <input bind:value={form.assessedLandValue} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Assessed Improvement Value</span>
+              <input bind:value={form.assessedImprovementValue} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Total Assessed Value</span>
+              <input bind:value={form.totalAssessedValue} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Total Market Value</span>
+              <input bind:value={form.totalMarketValue} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Market Value Land</span>
+              <input bind:value={form.marketValueLand} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Market Value Improvement</span>
+              <input bind:value={form.marketValueImprovement} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Standardized Land Use Code</span>
+              <input bind:value={form.standardizedLandUseCode} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Account Number</span>
+              <input bind:value={form.accountNumber} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
+            </label>
+            <label class="block sm:col-span-2 xl:col-span-3">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Account Address</span>
+              <textarea bind:value={form.accountAddress} class="min-h-[72px] w-full rounded-[4px] border border-border bg-surface-elevated px-3 py-3 text-[14px] text-text outline-none"></textarea>
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Acc Parcel State County</span>
+              <textarea bind:value={form.accParcelStateCounty} class="min-h-[72px] w-full rounded-[4px] border border-border bg-surface-elevated px-3 py-3 text-[14px] text-text outline-none"></textarea>
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Legal Brief Description</span>
+              <textarea bind:value={form.legalBriefDescription} class="min-h-[72px] w-full rounded-[4px] border border-border bg-surface-elevated px-3 py-3 text-[14px] text-text outline-none"></textarea>
+            </label>
+            <label class="block sm:col-span-2 xl:col-span-3">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Legal Brief Full Description</span>
+              <textarea bind:value={form.legalBriefFullDescription} class="min-h-[92px] w-full rounded-[4px] border border-border bg-surface-elevated px-3 py-3 text-[14px] text-text outline-none"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <hr class="border-border" />
+
+        <!-- Section: Notes & Media -->
+        <div>
+          <p class="mb-4 text-[12px] font-extrabold tracking-[0.06em] text-text">NOTES & MEDIA</p>
+          <div class="space-y-4">
+            <label class="block">
+              <span class="mb-2 block text-[14px] font-semibold text-text">Notes</span>
+              <textarea bind:value={form.notes} class="min-h-[92px] w-full rounded-[4px] border border-border bg-surface-elevated px-3 py-3 text-[14px] text-text outline-none"></textarea>
+            </label>
+            <div>
+              <span class="mb-2 block text-[14px] font-semibold text-text">Property Image</span>
+              <input
+                bind:this={imageInput}
+                type="file"
+                accept="image/png,image/jpeg,image/jpg,image/webp,image/jp2,image/j2k"
+                class="hidden"
+                onchange={handleImageSelection}
+              />
+              <div
+                role="region"
+                aria-label="Image drop zone"
+                class:!border-[var(--card-blue)]={imageDragActive}
+                class="rounded-[6px] border border-dashed border-border px-4 py-5 transition-colors"
+                ondragenter={(event) => { event.preventDefault(); imageDragActive = true; }}
+                ondragover={(event) => { event.preventDefault(); imageDragActive = true; }}
+                ondragleave={(event) => { event.preventDefault(); imageDragActive = false; }}
+                ondrop={handleImageDrop}
+              >
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-[4px] bg-bg text-muted">
+                      <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current stroke-[1.8]">
+                        <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+                        <circle cx="9" cy="10" r="1.5"></circle>
+                        <path d="m20 15-4.5-4.5-5.5 5.5"></path>
+                      </svg>
                     </div>
-                  {:else}
-                    <p class="flex flex-wrap items-center gap-1 font-semibold text-text">
-                      Drop your image here, or
-                      <button
-                        type="button"
-                        class="inline-flex items-center text-[14px] font-semibold leading-none text-[var(--card-blue)]"
-                        onclick={() => imageInput?.click()}
-                      >
-                        browse
-                      </button>
-                    </p>
-                    <p class="mt-1 text-[12px] text-muted">Supports JPG, JPEG2000, PNG</p>
+                    <div class="text-[14px]">
+                      {#if imagePreviewUrl}
+                        <p class="font-semibold text-text">Current property image</p>
+                        <div class="mt-2 flex flex-wrap items-center gap-3">
+                          <button
+                            type="button"
+                            class="inline-flex items-center text-[14px] font-semibold text-[var(--card-blue)]"
+                            onclick={() => imageInput?.click()}
+                          >
+                            Replace image
+                          </button>
+                          <p class="text-[12px] text-muted">Supports JPG, JPEG2000, PNG</p>
+                        </div>
+                      {:else}
+                        <p class="flex flex-wrap items-center gap-1 font-semibold text-text">
+                          Drop your image here, or
+                          <button
+                            type="button"
+                            class="inline-flex items-center text-[14px] font-semibold leading-none text-[var(--card-blue)]"
+                            onclick={() => imageInput?.click()}
+                          >
+                            browse
+                          </button>
+                        </p>
+                        <p class="mt-1 text-[12px] text-muted">Supports JPG, JPEG2000, PNG</p>
+                      {/if}
+                    </div>
+                  </div>
+                  {#if imagePreviewUrl}
+                    <img
+                      src={imagePreviewUrl}
+                      alt="Property preview"
+                      class="h-[92px] w-[120px] rounded-[6px] object-cover"
+                    />
                   {/if}
                 </div>
               </div>
-              {#if imagePreviewUrl}
-                <img
-                  src={imagePreviewUrl}
-                  alt="Property preview"
-                  class="h-[92px] w-[120px] rounded-[6px] object-cover"
-                />
-              {/if}
             </div>
           </div>
         </div>

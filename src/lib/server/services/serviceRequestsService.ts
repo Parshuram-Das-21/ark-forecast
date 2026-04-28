@@ -1,5 +1,5 @@
 import { serviceRequestRepository } from '$lib/server/repositories';
-import type { DamageReportRequestInput, RepositoryContext } from '$lib/server/repositories/types';
+import type { DamageReportRequestInput, RepositoryContext, ServiceRequestCreateInput } from '$lib/server/repositories/types';
 
 export const serviceRequestsService = {
   async list(context: RepositoryContext) {
@@ -10,6 +10,18 @@ export const serviceRequestsService = {
       subtitle: 'Service requests and action workflows',
       requests
     };
+  },
+
+  create(input: ServiceRequestCreateInput, context: RepositoryContext) {
+    return serviceRequestRepository.create(input, context);
+  },
+
+  listAll() {
+    return serviceRequestRepository.listAll();
+  },
+
+  markCompleted(id: number) {
+    return serviceRequestRepository.markCompleted(id);
   },
 
   createDamageReportRequest(input: DamageReportRequestInput, context: RepositoryContext) {

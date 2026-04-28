@@ -35,6 +35,7 @@ const resolvePropertyCoordinates = async (input: PropertyCreateInput) => {
     street2: input.street2,
     city: input.city,
     state: input.state,
+    zip: input.zip,
     country: input.country
   });
 };
@@ -161,6 +162,7 @@ export const propertiesService = {
         street2: property.street2 ?? null,
         city: property.city,
         state: property.state,
+        zip: property.zip ?? null,
         country: property.country
       });
 

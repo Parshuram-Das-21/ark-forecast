@@ -256,12 +256,12 @@
   ];
 
   const footerActions = [
-    'Request Damage Report',
-    'Deploy First Responders',
-    'Request More Property Information',
-    'Request Legal Advice',
-    'Request Property Tax Solutions',
-    'Schedule a Site Visit'
+    { label: 'Request Damage Report', slug: 'custom-damage-reports' },
+    { label: 'Deploy First Responders', slug: 'deploy-first-responders' },
+    { label: 'Request More Property Information', slug: 'property-info' },
+    { label: 'Request Legal Advice', slug: 'legal-advice' },
+    { label: 'Request Property Tax Solutions', slug: 'property-tax-consult' },
+    { label: 'Schedule a Site Visit', slug: 'site-visit' }
   ];
 
   const sortOptions = [{ value: 'sort', label: 'Sort by' }];
@@ -280,21 +280,20 @@
     <div class="flex flex-wrap items-center gap-3">
       <a
         href="/map"
-        class="inline-flex h-[58px] min-w-[178px] items-center justify-center rounded-[10px] bg-[var(--card-blue)] px-[22px] py-[12px] text-[15px] font-semibold text-white"
+        class="inline-flex h-[42px] min-w-[42px] items-center justify-center rounded-[8px] bg-[#1975FF] px-[16px] text-[14px] font-semibold text-white"
       >
         View on Map
       </a>
-      <button type="button" class="flex h-[58px] w-[58px] items-center justify-center rounded-[10px] bg-[var(--card-blue)] text-white" aria-label="Edit" on:click={editProperty}>
-        <svg viewBox="0 0 24 24" class="h-[31px] w-[31px] fill-none stroke-current stroke-[1.9]">
-          <path d="M4 20h4l10-10-4-4L4 16v4Z"></path>
-          <path d="m12 6 4 4"></path>
+      <button type="button" class="flex-shrink-0" aria-label="Edit" on:click={editProperty}>
+        <svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="41.9048" height="41.9048" rx="8.0112" fill="#1975FF"/>
+          <path d="M30.5348 11.3773C30.1515 10.9939 29.6964 10.6898 29.1955 10.4823C28.6946 10.2748 28.1577 10.168 27.6155 10.168C27.0733 10.168 26.5365 10.2748 26.0356 10.4823C25.5347 10.6898 25.0795 10.9939 24.6962 11.3773L23.5099 12.5657C23.4505 12.6131 23.3963 12.6666 23.3482 12.7254L11.5717 24.504C11.4211 24.6542 11.3183 24.8455 11.2762 25.054L10.1891 30.4461C10.1537 30.6204 10.1619 30.8007 10.213 30.9711C10.2641 31.1414 10.3565 31.2965 10.4821 31.4225C10.6076 31.5484 10.7623 31.6414 10.9325 31.6931C11.1027 31.7448 11.283 31.7536 11.4574 31.7187L16.8582 30.6403C17.0666 30.5981 17.258 30.4953 17.4082 30.3448L30.5348 17.2181C30.9182 16.8347 31.2224 16.3796 31.4299 15.8787C31.6374 15.3778 31.7442 14.841 31.7442 14.2988C31.7442 13.7566 31.6374 13.2197 31.4299 12.7188C31.2224 12.2179 30.9182 11.7628 30.5348 11.3795M24.1915 14.9361L26.9803 17.725L16.114 28.5891L12.6242 29.2879L13.3252 25.8024L24.1915 14.9361ZM28.5052 16.2001L25.7164 13.4091L26.2211 12.9044C26.4033 12.7177 26.6207 12.569 26.8608 12.4669C27.1008 12.3649 27.3587 12.3115 27.6196 12.3098C27.8804 12.3082 28.139 12.3583 28.3804 12.4573C28.6217 12.5563 28.841 12.7023 29.0255 12.8866C29.21 13.071 29.3561 13.2902 29.4553 13.5314C29.5545 13.7727 29.6048 14.0312 29.6034 14.2921C29.6019 14.5529 29.5487 14.8109 29.4469 15.051C29.345 15.2912 29.1965 15.5087 29.0099 15.691L28.5052 16.2001Z" fill="white"/>
         </svg>
       </button>
-      <button type="button" class="flex h-[58px] w-[58px] items-center justify-center rounded-[10px] bg-[var(--card-blue)] text-white" aria-label="Delete" on:click={() => (showDeletePropertyModal = true)}>
-        <svg viewBox="0 0 24 24" class="h-[31px] w-[31px] fill-none stroke-current stroke-[1.9]">
-          <path d="M5 7h14"></path>
-          <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"></path>
-          <path d="M7 7l1 12h8l1-12"></path>
+      <button type="button" class="flex-shrink-0" aria-label="Delete" on:click={() => (showDeletePropertyModal = true)}>
+        <svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="41.9048" height="41.9048" rx="8.0112" fill="#1975FF"/>
+          <path d="M15.5599 12.3268C15.5599 11.7547 15.7871 11.2061 16.1916 10.8017C16.5961 10.3972 17.1447 10.1699 17.7167 10.1699H24.1873C24.7594 10.1699 25.308 10.3972 25.7125 10.8017C26.117 11.2061 26.3442 11.7547 26.3442 12.3268V14.4836H30.6579C30.9439 14.4836 31.2182 14.5973 31.4205 14.7995C31.6227 15.0018 31.7364 15.2761 31.7364 15.5621C31.7364 15.8481 31.6227 16.1224 31.4205 16.3246C31.2182 16.5269 30.9439 16.6405 30.6579 16.6405H29.5051L28.5701 29.7348C28.5313 30.279 28.2878 30.7882 27.8886 31.16C27.4894 31.5319 26.9641 31.7386 26.4186 31.7385H15.4844C14.9389 31.7386 14.4136 31.5319 14.0144 31.16C13.6151 30.7882 13.3717 30.279 13.3329 29.7348L12.4001 16.6405H11.2462C10.9601 16.6405 10.6858 16.5269 10.4836 16.3246C10.2813 16.1224 10.1677 15.8481 10.1677 15.5621C10.1677 15.2761 10.2813 15.0018 10.4836 14.7995C10.6858 14.5973 10.9601 14.4836 11.2462 14.4836H15.5599V12.3268ZM17.7167 14.4836H24.1873V12.3268H17.7167V14.4836ZM14.5613 16.6405L15.4855 29.5817H26.4197L27.3439 16.6405H14.5613Z" fill="white"/>
         </svg>
       </button>
     </div>
@@ -397,103 +396,83 @@
       <h2 class="text-[18px] font-bold tracking-[-0.02em] text-text">Event Log</h2>
     </div>
 
-    <div class="mt-6 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-      <div class="flex flex-wrap items-center gap-3">
+    <div class="mt-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div class="flex flex-wrap items-center gap-2">
         <SelectField
           bind:value={eventLogPageSize}
           options={eventPageSizeOptions}
-          buttonClass="relative h-[56px] min-w-[116px] rounded-[12px] border border-border bg-surface px-[16px] pr-10 text-left text-[15px] font-medium text-text outline-none"
+          buttonClass="relative h-[42px] min-w-[90px] rounded-[10px] border border-border bg-surface px-[12px] pr-9 text-left text-[14px] font-medium text-text outline-none"
           menuClass="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-[10px] border border-border bg-surface shadow-[0_14px_30px_rgba(15,23,42,0.14)]"
-          optionClass="block w-full px-[16px] py-3 text-left text-[15px] text-text transition hover:bg-bg"
+          optionClass="block w-full px-[14px] py-2.5 text-left text-[14px] text-text transition hover:bg-bg"
           selectedOptionClass="bg-bg"
         />
         <SelectField
           bind:value={eventLogSort}
           options={eventLogSortOptions}
-          buttonClass="relative h-[56px] min-w-[184px] rounded-[12px] border border-border bg-surface px-[16px] pr-10 text-left text-[15px] font-medium text-text outline-none"
+          buttonClass="relative h-[42px] min-w-[148px] rounded-[10px] border border-border bg-surface px-[12px] pr-9 text-left text-[14px] font-medium text-text outline-none"
           menuClass="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-[10px] border border-border bg-surface shadow-[0_14px_30px_rgba(15,23,42,0.14)]"
-          optionClass="block w-full px-[16px] py-3 text-left text-[15px] text-text transition hover:bg-bg"
+          optionClass="block w-full px-[14px] py-2.5 text-left text-[14px] text-text transition hover:bg-bg"
           selectedOptionClass="bg-bg"
         />
-        <div class="relative min-w-[260px] flex-1 xl:w-[332px] xl:flex-none">
+        <div class="relative min-w-[220px] flex-1 xl:w-[300px] xl:flex-none">
           <input
             type="search"
             bind:value={eventLogSearch}
             placeholder="Search keywords"
-            class="h-[56px] w-full rounded-[12px] border border-border bg-surface px-[16px] pr-11 text-[15px] font-medium text-text outline-none placeholder:text-muted"
+            class="h-[42px] w-full rounded-[10px] border border-border bg-surface px-[12px] pr-10 text-[14px] font-medium text-text outline-none placeholder:text-muted"
           />
-          <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-[16px] top-1/2 h-6 w-6 -translate-y-1/2 fill-none stroke-[var(--card-blue)] stroke-[2]">
+          <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-[12px] top-1/2 h-5 w-5 -translate-y-1/2 fill-none stroke-[#1975FF] stroke-[2]">
             <circle cx="11" cy="11" r="6"></circle>
             <path d="m20 20-4.35-4.35"></path>
           </svg>
         </div>
-        <button type="button" class="inline-flex h-[56px] items-center justify-center rounded-[12px] bg-[var(--card-blue)] px-[28px] text-[15px] font-semibold text-white" on:click={resetEventLogControls}>Reset</button>
+        <button type="button" class="inline-flex h-[42px] items-center justify-center rounded-[10px] bg-[#1975FF] px-[22px] text-[14px] font-semibold text-white" on:click={resetEventLogControls}>Reset</button>
       </div>
 
-      <div class="flex items-center gap-5 self-end xl:self-auto">
-        <span class="text-[15px] font-medium text-muted">{eventLogRangeStart}-{eventLogRangeEnd} of {sortedEventRows.length}</span>
-        <div class="flex items-center gap-3">
-          <div class="group relative">
-            <button
-              type="button"
-              class="flex h-[54px] w-[54px] items-center justify-center rounded-[12px] bg-[#eef2f7] text-[#a5afbc] disabled:opacity-60 disabled:cursor-not-allowed dark:bg-[#3a4659] dark:text-[#708094]"
-              aria-label="Previous event log page"
-              disabled={eventLogPage === 0}
-              on:click={() => (eventLogPage = Math.max(0, eventLogPage - 1))}
-            >
-              <svg viewBox="0 0 24 24" class="h-6 w-6 fill-none stroke-current stroke-[2]">
-                <path d="m15 6-6 6 6 6"></path>
-              </svg>
-            </button>
-            {#if eventLogPage === 0}
-              <span class="pointer-events-none absolute -right-1 -top-1 hidden h-5 w-5 items-center justify-center rounded-full bg-[#ff5a4f] text-white group-hover:flex">
-                <svg viewBox="0 0 20 20" class="h-3 w-3 fill-none stroke-current stroke-[2]">
-                  <circle cx="10" cy="10" r="7"></circle>
-                  <path d="M6 14 14 6"></path>
-                </svg>
-              </span>
-            {/if}
-          </div>
-          <div class="group relative">
-            <button
-              type="button"
-              class="flex h-[54px] w-[54px] items-center justify-center rounded-[12px] bg-[var(--card-blue)] text-white disabled:opacity-60 disabled:cursor-not-allowed"
-              aria-label="Next event log page"
-              disabled={eventLogPage >= eventLogPageCount - 1}
-              on:click={() => (eventLogPage = Math.min(eventLogPageCount - 1, eventLogPage + 1))}
-            >
-              <svg viewBox="0 0 24 24" class="h-6 w-6 fill-none stroke-current stroke-[2]">
-                <path d="m9 6 6 6-6 6"></path>
-              </svg>
-            </button>
-            {#if eventLogPage >= eventLogPageCount - 1}
-              <span class="pointer-events-none absolute -right-1 -top-1 hidden h-5 w-5 items-center justify-center rounded-full bg-[#ff5a4f] text-white group-hover:flex">
-                <svg viewBox="0 0 20 20" class="h-3 w-3 fill-none stroke-current stroke-[2]">
-                  <circle cx="10" cy="10" r="7"></circle>
-                  <path d="M6 14 14 6"></path>
-                </svg>
-              </span>
-            {/if}
-          </div>
+      <div class="flex items-center gap-4 self-end xl:self-auto">
+        <span class="text-[14px] font-medium text-muted">{eventLogRangeStart}-{eventLogRangeEnd} of {sortedEventRows.length}</span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="flex h-[42px] w-[42px] items-center justify-center rounded-[10px] disabled:cursor-not-allowed {eventLogPage === 0 ? 'bg-[#F3F4F6] text-[#BEC1C6]' : 'bg-[#E6F0FF] text-[#1975FF]'}"
+            aria-label="Previous event log page"
+            disabled={eventLogPage === 0}
+            on:click={() => (eventLogPage = Math.max(0, eventLogPage - 1))}
+          >
+            <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current stroke-[2]">
+              <path d="m15 6-6 6 6 6"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="flex h-[42px] w-[42px] items-center justify-center rounded-[10px] disabled:cursor-not-allowed {eventLogPage >= eventLogPageCount - 1 ? 'bg-[#F3F4F6] text-[#BEC1C6]' : 'bg-[#E6F0FF] text-[#1975FF]'}"
+            aria-label="Next event log page"
+            disabled={eventLogPage >= eventLogPageCount - 1}
+            on:click={() => (eventLogPage = Math.min(eventLogPageCount - 1, eventLogPage + 1))}
+          >
+            <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current stroke-[2]">
+              <path d="m9 6 6 6-6 6"></path>
+            </svg>
+          </button>
         </div>
       </div>
     </div>
 
-    <div class="mt-8">
-      <div class="grid grid-cols-[72px_minmax(220px,1.15fr)_minmax(200px,1fr)_44px] items-center gap-4 border-b border-border px-0 pb-4">
+    <div class="mt-6">
+      <div class="grid grid-cols-[64px_minmax(200px,1.15fr)_minmax(180px,1fr)_44px] items-center gap-4 border-b border-border px-0 pb-3">
         <div></div>
-        <p class="text-[14px] font-semibold text-muted">Date</p>
-        <p class="text-[14px] font-semibold text-muted">Type</p>
+        <p class="text-[13px] font-semibold text-muted">Date</p>
+        <p class="text-[13px] font-semibold text-muted">Type</p>
         <div></div>
       </div>
 
       {#if pagedEventRows.length}
         {#each pagedEventRows as row}
           <div class="border-b border-border/85">
-            <div class="grid grid-cols-[72px_minmax(220px,1.15fr)_minmax(200px,1fr)_44px] items-center gap-4 py-5">
+            <div class="grid grid-cols-[64px_minmax(200px,1.15fr)_minmax(180px,1fr)_44px] items-center gap-4 py-4">
               <div class="flex items-center justify-center">
-                <span class={`flex h-[56px] w-[56px] items-center justify-center rounded-full text-white shadow-[0_12px_24px_rgba(255,106,61,0.18)] ${eventSeverityTone[row.severity]}`}>
-                  <svg viewBox="0 0 24 24" class="h-[28px] w-[28px] fill-none stroke-current stroke-[1.9]">
+                <span class={`flex h-[48px] w-[48px] items-center justify-center rounded-full text-white shadow-[0_8px_20px_rgba(255,106,61,0.18)] ${eventSeverityTone[row.severity]}`}>
+                  <svg viewBox="0 0 24 24" class="h-[24px] w-[24px] fill-none stroke-current stroke-[1.9]">
                     {#if eventTypeIcon[row.eventType] === 'cloud-hail'}
                       <path d="M8 16.5a4 4 0 1 1 .65-7.95A5 5 0 0 1 18.1 10a3.6 3.6 0 0 1-.35 7.05"></path>
                       <circle cx="9" cy="18.25" r="0.9" fill="currentColor" stroke="none"></circle>
@@ -520,13 +499,13 @@
                 </span>
               </div>
 
-              <p class="text-[16px] font-semibold leading-[1.35] text-muted">{row.date}</p>
-              <p class="text-[16px] font-semibold leading-[1.35] text-text">{row.type}</p>
+              <p class="text-[15px] font-medium leading-[1.35] text-muted">{row.date}</p>
+              <p class="text-[15px] font-semibold leading-[1.35] text-text">{row.type}</p>
 
               <div class="flex justify-end">
                 <button
                   type="button"
-                  class="text-[34px] font-light leading-none text-muted"
+                  class="text-[28px] font-light leading-none text-muted"
                   aria-label={expandedEventRowId === row.id ? 'Collapse event row' : 'Expand event row'}
                   on:click={() => (expandedEventRowId = expandedEventRowId === row.id ? null : row.id)}
                 >
@@ -536,17 +515,17 @@
             </div>
 
             {#if expandedEventRowId === row.id}
-              <div class="pb-7 pl-[72px] pr-4">
-                <p class="max-w-[940px] text-[16px] leading-[1.6] text-muted">{row.details}</p>
+              <div class="pb-6 pl-[64px] pr-4">
+                <p class="max-w-[940px] text-[15px] leading-[1.6] text-muted">{row.details}</p>
 
-                <div class="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <div class="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {#each getEventDetailCards(row) as card}
-                    <div class="rounded-[14px] bg-[#f3f6fa] px-6 py-7 dark:bg-[#334154]">
-                      <div class="space-y-4">
+                    <div class="rounded-[12px] bg-[#F3F4F6] px-5 py-5">
+                      <div class="space-y-3">
                         {#each card as item}
-                          <p class="text-[12px] leading-[1.45] text-[#5b6676]">
-                            <span class="font-semibold text-[#ff6a3d] dark:text-[#ff8b60]">{item[0]}</span>
-                            <span class="ml-1 font-normal text-[#5b6676]">{item[1]}</span>
+                          <p class="text-[12px] leading-[1.45]">
+                            <span class="font-semibold text-[#F85E2B]">{item[0]}</span>
+                            <span class="ml-1 font-normal text-[#545C66]">{item[1]}</span>
                           </p>
                         {/each}
                       </div>
@@ -558,64 +537,44 @@
           </div>
         {/each}
       {:else}
-        <div class="border-b border-border/85 py-10 text-center text-[15px] text-muted">No event log entries are available for this property.</div>
+        <div class="border-b border-border/85 py-10 text-center text-[14px] text-muted">No event log entries are available for this property.</div>
       {/if}
     </div>
 
-    <div class="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <button
         type="button"
-        class="inline-flex h-[56px] items-center justify-center rounded-[12px] bg-[var(--card-blue)] px-[28px] text-[15px] font-semibold text-white"
+        class="inline-flex h-[42px] items-center justify-center rounded-[10px] bg-[#1975FF] px-[22px] text-[14px] font-semibold text-white"
         on:click={() => (showDamageReportModal = true)}
       >
         Request Damage Report
       </button>
 
-      <div class="flex items-center gap-5 self-end sm:self-auto">
-        <span class="text-[15px] font-medium text-muted">{eventLogRangeStart}-{eventLogRangeEnd} of {sortedEventRows.length}</span>
-        <div class="flex items-center gap-3">
-          <div class="group relative">
-            <button
-              type="button"
-              class="flex h-[54px] w-[54px] items-center justify-center rounded-[12px] bg-[#eef2f7] text-[#a5afbc] disabled:opacity-60 disabled:cursor-not-allowed dark:bg-[#3a4659] dark:text-[#708094]"
-              aria-label="Previous event log page"
-              disabled={eventLogPage === 0}
-              on:click={() => (eventLogPage = Math.max(0, eventLogPage - 1))}
-            >
-              <svg viewBox="0 0 24 24" class="h-6 w-6 fill-none stroke-current stroke-[2]">
-                <path d="m15 6-6 6 6 6"></path>
-              </svg>
-            </button>
-            {#if eventLogPage === 0}
-              <span class="pointer-events-none absolute -right-1 -top-1 hidden h-5 w-5 items-center justify-center rounded-full bg-[#ff5a4f] text-white group-hover:flex">
-                <svg viewBox="0 0 20 20" class="h-3 w-3 fill-none stroke-current stroke-[2]">
-                  <circle cx="10" cy="10" r="7"></circle>
-                  <path d="M6 14 14 6"></path>
-                </svg>
-              </span>
-            {/if}
-          </div>
-          <div class="group relative">
-            <button
-              type="button"
-              class="flex h-[54px] w-[54px] items-center justify-center rounded-[12px] bg-[var(--card-blue)] text-white disabled:opacity-60 disabled:cursor-not-allowed"
-              aria-label="Next event log page"
-              disabled={eventLogPage >= eventLogPageCount - 1}
-              on:click={() => (eventLogPage = Math.min(eventLogPageCount - 1, eventLogPage + 1))}
-            >
-              <svg viewBox="0 0 24 24" class="h-6 w-6 fill-none stroke-current stroke-[2]">
-                <path d="m9 6 6 6-6 6"></path>
-              </svg>
-            </button>
-            {#if eventLogPage >= eventLogPageCount - 1}
-              <span class="pointer-events-none absolute -right-1 -top-1 hidden h-5 w-5 items-center justify-center rounded-full bg-[#ff5a4f] text-white group-hover:flex">
-                <svg viewBox="0 0 20 20" class="h-3 w-3 fill-none stroke-current stroke-[2]">
-                  <circle cx="10" cy="10" r="7"></circle>
-                  <path d="M6 14 14 6"></path>
-                </svg>
-              </span>
-            {/if}
-          </div>
+      <div class="flex items-center gap-4 self-end sm:self-auto">
+        <span class="text-[14px] font-medium text-muted">{eventLogRangeStart}-{eventLogRangeEnd} of {sortedEventRows.length}</span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="flex h-[42px] w-[42px] items-center justify-center rounded-[10px] disabled:cursor-not-allowed {eventLogPage === 0 ? 'bg-[#F3F4F6] text-[#BEC1C6]' : 'bg-[#E6F0FF] text-[#1975FF]'}"
+            aria-label="Previous event log page"
+            disabled={eventLogPage === 0}
+            on:click={() => (eventLogPage = Math.max(0, eventLogPage - 1))}
+          >
+            <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current stroke-[2]">
+              <path d="m15 6-6 6 6 6"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="flex h-[42px] w-[42px] items-center justify-center rounded-[10px] disabled:cursor-not-allowed {eventLogPage >= eventLogPageCount - 1 ? 'bg-[#F3F4F6] text-[#BEC1C6]' : 'bg-[#E6F0FF] text-[#1975FF]'}"
+            aria-label="Next event log page"
+            disabled={eventLogPage >= eventLogPageCount - 1}
+            on:click={() => (eventLogPage = Math.min(eventLogPageCount - 1, eventLogPage + 1))}
+          >
+            <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current stroke-[2]">
+              <path d="m9 6 6 6-6 6"></path>
+            </svg>
+          </button>
         </div>
       </div>
     </div>
@@ -699,8 +658,11 @@
   </section>
 
   <section class="flex flex-wrap gap-1.5">
-    {#each footerActions as label}
-      <a href="/actions" class="rounded-[3px] bg-[var(--card-blue)] px-[22px] py-[12px] text-[15px] font-semibold leading-snug text-white">{label}</a>
+    {#each footerActions as action}
+      <a
+        href="/actions?property={data.property.id}&service={action.slug}"
+        class="rounded-[3px] bg-[var(--card-blue)] px-[22px] py-[12px] text-[15px] font-semibold leading-snug text-white"
+      >{action.label}</a>
     {/each}
   </section>
 </div>

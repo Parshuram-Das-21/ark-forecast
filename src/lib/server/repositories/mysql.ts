@@ -2,6 +2,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { getArkDashboardPool, getWeatherEnginePool } from '$lib/server/db/mysql';
 import { hashPassword } from '$lib/server/auth/password';
 import type {
+  AdminServiceRequest,
   AlertPreferenceInput,
   AlertRepository,
   DashboardRepository,
@@ -10,6 +11,7 @@ import type {
   PropertyImageRecordInput,
   PropertyRepository,
   RepositoryContext,
+  ServiceRequestCreateInput,
   ServiceRequestRepository,
   UserCreateInput,
   UserImageRecordInput,
@@ -92,6 +94,7 @@ type PropertyRow = RowDataPacket & {
   valuationSource: string | null;
   notes: string | null;
   advancedDetailsJson: string | null;
+  createdAt: string | null;
   riskScore: number | null;
   damageProbabilityPercent: number | null;
   eventType: Property['eventType'] | null;
@@ -121,6 +124,7 @@ const mapPropertyRow = (row: PropertyRow): Property => {
     valuationSource: row.valuationSource ?? '',
     notes: row.notes ?? '',
     advancedDetails,
+    createdAt: row.createdAt ?? undefined,
     riskScore,
     riskLabel: toRiskLabel(riskScore),
     likelyDamaged: Number(row.damageProbabilityPercent ?? 0) >= 25,
@@ -284,6 +288,7 @@ const propertyBaseSelect = `
     p.valuation_source AS valuationSource,
     p.notes,
     CAST(p.advanced_details_json AS CHAR) AS advancedDetailsJson,
+    p.created_at AS createdAt,
     COALESCE(
       (
         SELECT pv.market_value_total
@@ -555,6 +560,7 @@ export const mysqlPropertyRepository: PropertyRepository = {
           city,
           state,
           country,
+          postal_code,
           latitude,
           longitude,
           property_type,
@@ -565,7 +571,7 @@ export const mysqlPropertyRepository: PropertyRepository = {
           valuation_source,
           notes,
           advanced_details_json
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'dashboard', ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'dashboard', ?, ?)
       `,
       [
         customerId,
@@ -575,6 +581,7 @@ export const mysqlPropertyRepository: PropertyRepository = {
         input.city,
         input.state,
         input.country,
+        input.zip ?? null,
         input.latitude ?? null,
         input.longitude ?? null,
         input.propertyType,
@@ -608,6 +615,7 @@ export const mysqlPropertyRepository: PropertyRepository = {
           city = ?,
           state = ?,
           country = ?,
+          postal_code = ?,
           latitude = ?,
           longitude = ?,
           property_type = ?,
@@ -630,6 +638,7 @@ export const mysqlPropertyRepository: PropertyRepository = {
             input.city,
             input.state,
             input.country,
+            input.zip ?? null,
             input.latitude ?? null,
             input.longitude ?? null,
             input.propertyType,
@@ -649,6 +658,7 @@ export const mysqlPropertyRepository: PropertyRepository = {
             input.city,
             input.state,
             input.country,
+            input.zip ?? null,
             input.latitude ?? null,
             input.longitude ?? null,
             input.propertyType,
@@ -1021,6 +1031,7 @@ export const mysqlServiceRequestRepository: ServiceRequestRepository = {
         id: number;
         requestType: string;
         propertyId: number | null;
+        propertyName: string | null;
         requestedBy: string;
         status: string;
         notes: string | null;
@@ -1032,12 +1043,14 @@ export const mysqlServiceRequestRepository: ServiceRequestRepository = {
         sr.id,
         sr.request_type AS requestType,
         sr.property_id AS propertyId,
+        p.name AS propertyName,
         CONCAT(u.first_name, CASE WHEN COALESCE(u.last_name, '') = '' THEN '' ELSE CONCAT(' ', u.last_name) END) AS requestedBy,
         sr.status,
         sr.notes,
         DATE_FORMAT(sr.created_at, '%Y-%m-%dT%H:%i:%sZ') AS createdAt
       FROM service_requests sr
       INNER JOIN users u ON u.id = sr.requested_by_user_id
+      LEFT JOIN properties p ON p.id = sr.property_id
       ${context ? 'WHERE sr.customer_id = ?' : ''}
       ORDER BY sr.created_at DESC, sr.id DESC
     `,
@@ -1049,12 +1062,72 @@ export const mysqlServiceRequestRepository: ServiceRequestRepository = {
         id: String(row.id),
         requestType: row.requestType,
         propertyId: row.propertyId == null ? null : formatPropertyId(row.propertyId),
+        propertyName: row.propertyName ?? null,
         requestedBy: row.requestedBy,
-        status: row.status === 'submitted' ? 'Submitted' : 'Pending',
+        status: row.status === 'submitted' || row.status === 'completed' ? 'Submitted' : 'Pending',
         notes: row.notes ?? '',
         createdAt: row.createdAt
       })
     );
+  },
+  async create(input: ServiceRequestCreateInput, context: RepositoryContext) {
+    const pool = getArkDashboardPool();
+    const [result] = await pool.query<ResultSetHeader>(
+      `INSERT INTO service_requests (customer_id, requested_by_user_id, property_id, request_type, status, notes)
+       VALUES (?, ?, ?, ?, 'pending', ?)`,
+      [context.customerId, context.userId, parseNumericId(input.propertyId), input.serviceType, input.notes ?? null]
+    );
+    return { id: result.insertId };
+  },
+  async listAll() {
+    const pool = getArkDashboardPool();
+    const [rows] = await pool.query<
+      (RowDataPacket & {
+        id: number;
+        userFullName: string;
+        companyName: string;
+        propertyName: string | null;
+        serviceType: string;
+        notes: string | null;
+        status: string;
+        createdAt: string;
+        updatedAt: string;
+      })[]
+    >(
+      `SELECT
+         sr.id,
+         CONCAT(u.first_name, CASE WHEN COALESCE(u.last_name, '') = '' THEN '' ELSE CONCAT(' ', u.last_name) END) AS userFullName,
+         c.name AS companyName,
+         p.name AS propertyName,
+         sr.request_type AS serviceType,
+         sr.notes,
+         sr.status,
+         DATE_FORMAT(sr.created_at, '%Y-%m-%dT%H:%i:%sZ') AS createdAt,
+         DATE_FORMAT(sr.updated_at, '%Y-%m-%dT%H:%i:%sZ') AS updatedAt
+       FROM service_requests sr
+       INNER JOIN users u ON u.id = sr.requested_by_user_id
+       INNER JOIN customers c ON c.id = sr.customer_id
+       LEFT JOIN properties p ON p.id = sr.property_id
+       WHERE sr.status IN ('pending', 'completed')
+       ORDER BY sr.created_at DESC, sr.id DESC`
+    );
+    return rows.map(
+      (row): AdminServiceRequest => ({
+        id: row.id,
+        userFullName: row.userFullName,
+        companyName: row.companyName,
+        propertyName: row.propertyName ?? null,
+        serviceType: row.serviceType,
+        notes: row.notes,
+        status: row.status === 'completed' ? 'completed' : 'pending',
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt
+      })
+    );
+  },
+  async markCompleted(id: number) {
+    const pool = getArkDashboardPool();
+    await pool.query(`UPDATE service_requests SET status = 'completed', updated_at = NOW() WHERE id = ?`, [id]);
   },
   async createDamageReportRequest(input: DamageReportRequestInput, context) {
     const pool = getArkDashboardPool();

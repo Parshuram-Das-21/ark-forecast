@@ -27,7 +27,7 @@
   $: selected = options.find((option) => option.value === value);
   $: displayLabel = selected?.label ?? placeholder;
   $: computedMenuClass =
-    `${menuClass} max-h-[240px] overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-gutter:stable]`.trim();
+    `${menuClass} max-h-[240px] overflow-x-hidden overflow-y-auto overscroll-contain`.trim();
 
   function toggle() {
     if (disabled) return;

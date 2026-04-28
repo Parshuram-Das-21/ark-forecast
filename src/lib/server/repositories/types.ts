@@ -63,6 +63,7 @@ export interface PropertyCreateInput {
   city: string;
   state: string;
   country: string;
+  zip: string | null;
   latitude?: number | null;
   longitude?: number | null;
   propertyType: string | null;
@@ -126,8 +127,29 @@ export interface UserRepository {
   delete(id: string, context?: RepositoryContext): Promise<void>;
 }
 
+export interface ServiceRequestCreateInput {
+  serviceType: string;
+  propertyId: string;
+  notes: string | null;
+}
+
+export interface AdminServiceRequest {
+  id: number;
+  userFullName: string;
+  companyName: string;
+  propertyName: string | null;
+  serviceType: string;
+  notes: string | null;
+  status: 'pending' | 'completed';
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ServiceRequestRepository {
   list(context?: RepositoryContext): Promise<ServiceRequest[]>;
+  create(input: ServiceRequestCreateInput, context: RepositoryContext): Promise<{ id: number }>;
+  listAll(): Promise<AdminServiceRequest[]>;
+  markCompleted(id: number): Promise<void>;
   createDamageReportRequest(input: DamageReportRequestInput, context: RepositoryContext): Promise<{ id: number }>;
 }
 

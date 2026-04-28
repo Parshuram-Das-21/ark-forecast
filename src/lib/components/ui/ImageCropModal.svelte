@@ -213,14 +213,14 @@
   };
 </script>
 
-<svelte:window on:keydown={handleEscape} on:pointermove={handlePointerMove} on:pointerup={stopDrag} on:pointercancel={stopDrag} />
+<svelte:window onkeydown={handleEscape} onpointermove={handlePointerMove} onpointerup={stopDrag} onpointercancel={stopDrag} />
 
 {#if open}
   <div class="modal-scrim">
-    <button type="button" class="modal-backdrop" aria-label="Close image crop modal" on:click={onCancel}></button>
-    <div class="modal-card modal-card--dark max-w-[770px]" role="dialog" aria-modal="true" tabindex="-1" on:click|stopPropagation>
+    <button type="button" class="modal-backdrop" aria-label="Close image crop modal" onclick={onCancel}></button>
+    <div class="modal-card max-w-[770px]" role="dialog" aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()}>
       <div class="mb-[16px] mt-[6px] flex items-center justify-end gap-4">
-        <button type="button" class="close-btn close-btn--light" on:click={onCancel}>×</button>
+        <button type="button" class="close-btn" onclick={onCancel}>×</button>
       </div>
 
       <div class="crop-stage">
@@ -234,8 +234,8 @@
               class:cursor-grabbing={dragActive}
               class="crop-image"
               style={`width:${baseImageWidth * cropScale}px;height:${baseImageHeight * cropScale}px;transform:translate(${cropX}px, ${cropY}px);`}
-              on:load={handleCropImageLoad}
-              on:pointerdown={startDrag}
+              onload={handleCropImageLoad}
+              onpointerdown={startDrag}
               draggable="false"
             />
             <div class="reposition-pill">
@@ -255,7 +255,7 @@
         </div>
 
         <div class="mt-[22px] flex items-center justify-center gap-[16px]">
-          <button type="button" class="zoom-btn zoom-btn--dark" on:click={decreaseZoom}>−</button>
+          <button type="button" class="zoom-btn" onclick={decreaseZoom}>−</button>
           <div class="zoom-track">
             <div class="zoom-track__fill" style={`width:${sliderPercentValue}%;`}></div>
             <div class="zoom-track__thumb" style={`left:${sliderPercentValue}%;`}></div>
@@ -267,16 +267,16 @@
               bind:value={cropScale}
               class="zoom-range"
               aria-label="Zoom image"
-              on:input={() => updateZoom(cropScale)}
+              oninput={() => updateZoom(cropScale)}
             />
           </div>
-          <button type="button" class="zoom-btn zoom-btn--dark" on:click={increaseZoom}>+</button>
+          <button type="button" class="zoom-btn" onclick={increaseZoom}>+</button>
         </div>
       </div>
 
       <div class="mt-[18px] flex items-center justify-center gap-[12px]">
-        <button type="button" class="btn-secondary btn-secondary--dark" on:click={onCancel}>Cancel</button>
-        <button type="button" class="btn-primary" disabled={saving} on:click={saveCroppedImage}>
+        <button type="button" class="btn-secondary" onclick={onCancel}>Cancel</button>
+        <button type="button" class="btn-primary" disabled={saving} onclick={saveCroppedImage}>
           {saving ? 'Saving...' : 'Save'}
         </button>
       </div>
@@ -285,6 +285,18 @@
 {/if}
 
 <style>
+  :global(:root) {
+    --crop-dim: rgba(200, 210, 225, 0.78);
+    --crop-frame-bg: #dde4f0;
+    --crop-border: rgba(0, 0, 0, 0.13);
+  }
+
+  :global(:root.dark) {
+    --crop-dim: rgba(10, 15, 28, 0.52);
+    --crop-frame-bg: rgba(255, 255, 255, 0.06);
+    --crop-border: rgba(255, 255, 255, 0.18);
+  }
+
   .modal-scrim {
     position: fixed;
     inset: 0;
@@ -310,12 +322,9 @@
     overflow-y: auto;
     border-radius: 18px;
     padding: 28px;
-  }
-
-  .modal-card--dark {
-    background: #2a3446;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: 0 24px 64px rgba(5, 9, 18, 0.4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 24px 64px rgba(5, 9, 18, 0.18);
   }
 
   .close-btn {
@@ -327,10 +336,7 @@
     border-radius: 999px;
     font-size: 30px;
     line-height: 1;
-  }
-
-  .close-btn--light {
-    color: white;
+    color: var(--color-text);
   }
 
   .crop-stage {
@@ -346,7 +352,7 @@
     justify-content: center;
     overflow: hidden;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--crop-frame-bg);
     user-select: none;
   }
 
@@ -355,22 +361,6 @@
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    background:
-      linear-gradient(rgba(17, 24, 39, 0.42), rgba(17, 24, 39, 0.42)),
-      linear-gradient(rgba(17, 24, 39, 0.42), rgba(17, 24, 39, 0.42)),
-      linear-gradient(rgba(17, 24, 39, 0.42), rgba(17, 24, 39, 0.42)),
-      linear-gradient(rgba(17, 24, 39, 0.42), rgba(17, 24, 39, 0.42));
-    background-size:
-      100% 14%,
-      100% 14%,
-      22% 72%,
-      22% 72%;
-    background-position:
-      top center,
-      bottom center,
-      left center,
-      right center;
-    background-repeat: no-repeat;
     background-size:
       100% 10%,
       100% 10%,
@@ -381,6 +371,12 @@
       bottom center,
       left center,
       right center;
+    background-repeat: no-repeat;
+    background-image:
+      linear-gradient(var(--crop-dim), var(--crop-dim)),
+      linear-gradient(var(--crop-dim), var(--crop-dim)),
+      linear-gradient(var(--crop-dim), var(--crop-dim)),
+      linear-gradient(var(--crop-dim), var(--crop-dim));
   }
 
   .crop-overlay::after {
@@ -390,8 +386,8 @@
     right: 18%;
     top: 10%;
     bottom: 10%;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--crop-border);
+    background: transparent;
   }
 
   .crop-image {
@@ -449,13 +445,9 @@
   .zoom-btn {
     height: 34px;
     width: 34px;
-    color: white;
     font-size: 20px;
     line-height: 1;
-  }
-
-  .zoom-btn--dark {
-    color: white;
+    color: var(--color-text);
   }
 
   .zoom-track {
@@ -482,7 +474,7 @@
     height: 4px;
     transform: translateY(-50%);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--color-border);
   }
 
   .zoom-track__fill {
@@ -523,11 +515,6 @@
     border: 1px solid var(--card-blue);
     padding: 12px 22px;
     color: var(--card-blue);
-  }
-
-  .btn-secondary--dark {
-    border-color: #2f80ff;
-    color: #2f80ff;
     background: transparent;
   }
 

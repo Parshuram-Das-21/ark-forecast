@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { page } from '$app/stores';
+  import { fade } from 'svelte/transition';
   import ImageCropModal from '$components/ui/ImageCropModal.svelte';
   import SelectField from '$components/ui/SelectField.svelte';
 
@@ -60,13 +60,14 @@
   const canadaProvinceLabels = ['AB', 'BC', 'MB', 'NB', 'NL', 'NT', 'NS', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'];
   const countryOptions = ['United States', 'Canada'].map((label) => ({ value: label, label }));
   const propertyTypeOptions = selectOptions.map((label) => ({ value: label, label }));
-  const showSuccess = $derived($page.url.searchParams.get('state') === 'success');
+  let showSuccess = $state(false);
   let imageInput: HTMLInputElement | null = null;
   let csvInput: HTMLInputElement | null = null;
   let imagePreviewUrl = $state('');
   let cropImageSrc = $state('');
   let cropImageName = $state('');
   let csvFile = $state<File | null>(null);
+  let imageDragActive = $state(false);
   let csvDragActive = $state(false);
   let bulkUploadState = $state<{
     uploading: boolean;
@@ -92,6 +93,8 @@
     street1: '',
     street2: '',
     city: '',
+    zip: '',
+    zipError: '',
     state: '',
     country: 'United States',
     propertyType: 'Office',
@@ -169,6 +172,28 @@
     }
   }
 
+  function handleImageDrop(event: DragEvent) {
+    event.preventDefault();
+    imageDragActive = false;
+    const file = event.dataTransfer?.files?.[0] ?? null;
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      form.saveError = 'Please choose a valid image file.';
+      return;
+    }
+
+    readFileAsDataUrl(file)
+      .then((dataUrl) => {
+        cropImageSrc = dataUrl;
+        cropImageName = file.name;
+        form.saveError = '';
+      })
+      .catch((error) => {
+        form.saveError = error instanceof Error ? error.message : 'Unable to read property image.';
+      });
+  }
+
   function saveCroppedImage(payload: {
     dataUrl: string;
     filename: string;
@@ -182,6 +207,12 @@
     if (imageInput) {
       imageInput.value = '';
     }
+  }
+
+  function handleZipInput(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    form.zip = input.value.replace(/\D/g, '').slice(0, 5);
+    form.zipError = '';
   }
 
   function setCsvFile(file: File | null) {
@@ -282,8 +313,13 @@
   async function saveProperty() {
     form.saveError = '';
 
-    if (!form.propertyName || !form.street1 || !form.city || !form.state || !form.country) {
+    if (!form.propertyName || !form.street1 || !form.city || !form.zip || !form.state || !form.country) {
       form.saveError = 'Please fill in all required property fields.';
+      return;
+    }
+
+    if (!/^\d{5}$/.test(form.zip)) {
+      form.zipError = 'Enter a valid 5-digit US zip code';
       return;
     }
 
@@ -300,6 +336,7 @@
           street1: form.street1,
           street2: form.street2 || null,
           city: form.city,
+          zip: form.zip || null,
           state: form.state,
           country: form.country,
           propertyType: form.propertyType || null,
@@ -335,7 +372,47 @@
         throw new Error(payload?.message ?? 'Unable to save property.');
       }
 
-      await goto('/properties/add?state=success');
+      form = {
+        propertyName: '',
+        street1: '',
+        street2: '',
+        city: '',
+        zip: '',
+        zipError: '',
+        state: '',
+        country: 'United States',
+        propertyType: 'Office',
+        propertySubtype: '',
+        areaSqFt: '',
+        valuation: '',
+        yearBuilt: '',
+        fips: '',
+        lotSize: '',
+        buildingArea: '',
+        assessedLandValue: '',
+        assessedImprovementValue: '',
+        totalAssessedValue: '',
+        totalMarketValue: '',
+        marketValueLand: '',
+        marketValueImprovement: '',
+        standardizedLandUseCode: '',
+        netRentableArea: '',
+        accountAddress: '',
+        accountNumber: '',
+        accParcelStateCounty: '',
+        legalBriefDescription: '',
+        legalBriefFullDescription: '',
+        notes: '',
+        saveError: '',
+        isSaving: false
+      };
+      imagePreviewUrl = '';
+      imagePayload = null;
+      showSuccess = true;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        showSuccess = false;
+      }, 4500);
     } catch (error) {
       form.saveError = error instanceof Error ? error.message : 'Unable to save property.';
     } finally {
@@ -356,6 +433,16 @@
     </a>
   </div>
 
+  {#if showSuccess}
+    <div transition:fade={{ duration: 280 }} class="flex justify-center">
+      <div class="flex items-center gap-3 rounded-[6px] bg-[#22c55e] px-4 py-3 text-[13px] font-semibold text-white shadow-sm">
+        <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 shrink-0"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>
+        <span>Property added successfully.</span>
+        <button type="button" onclick={() => (showSuccess = false)} class="ml-1 leading-none opacity-75 hover:opacity-100">✕</button>
+      </div>
+    </div>
+  {/if}
+
   <section class="relative overflow-hidden rounded-[8px] border border-border bg-surface">
     <div class="grid xl:grid-cols-[0.9fr_1.1fr]">
       <div class="border-b border-border p-4 sm:p-5 xl:border-b-0 xl:border-r">
@@ -363,12 +450,12 @@
 
         <form class="mt-5 space-y-4">
           <label class="block">
-            <span class="mb-2 block text-[14px] font-normal text-text">Property Name*</span>
+            <span class="mb-2 block text-[14px] font-normal text-text">Property Name<sup class="required-mark">*</sup></span>
             <input bind:value={form.propertyName} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
           </label>
 
           <label class="block">
-            <span class="mb-2 block text-[14px] font-normal text-text">Street 1*</span>
+            <span class="mb-2 block text-[14px] font-normal text-text">Street 1<sup class="required-mark">*</sup></span>
             <input bind:value={form.street1} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
           </label>
 
@@ -378,12 +465,26 @@
           </label>
 
           <label class="block">
-            <span class="mb-2 block text-[14px] font-normal text-text">City*</span>
+            <span class="mb-2 block text-[14px] font-normal text-text">City<sup class="required-mark">*</sup></span>
             <input bind:value={form.city} class="h-10 w-full rounded-[4px] border border-border bg-surface-elevated px-3 text-[14px] text-text outline-none" />
           </label>
 
           <label class="block">
-            <span class="mb-2 block text-[14px] font-normal text-text">State*</span>
+            <span class="mb-2 block text-[14px] font-normal text-text">Zip Code<sup class="required-mark">*</sup></span>
+            <input
+              bind:value={form.zip}
+              oninput={handleZipInput}
+              maxlength={5}
+              inputmode="numeric"
+              class="h-10 w-full rounded-[4px] border bg-surface-elevated px-3 text-[14px] text-text outline-none {form.zipError ? 'border-danger' : 'border-border'}"
+            />
+            {#if form.zipError}
+              <p class="mt-1 text-[12px] text-danger">{form.zipError}</p>
+            {/if}
+          </label>
+
+          <label class="block">
+            <span class="mb-2 block text-[14px] font-normal text-text">State<sup class="required-mark">*</sup></span>
             <SelectField
               bind:value={form.state}
               options={stateOptions}
@@ -396,7 +497,7 @@
           </label>
 
           <label class="block">
-            <span class="mb-2 block text-[14px] font-normal text-text">Country*</span>
+            <span class="mb-2 block text-[14px] font-normal text-text">Country<sup class="required-mark">*</sup></span>
             <SelectField
               bind:value={form.country}
               options={countryOptions}
@@ -522,7 +623,16 @@
               class="hidden"
               onchange={handleImageSelection}
             />
-            <div class="rounded-[6px] border border-dashed border-border px-4 py-5">
+            <div
+              role="region"
+              aria-label="Image drop zone"
+              class:!border-[var(--card-blue)]={imageDragActive}
+              class="rounded-[6px] border border-dashed border-border px-4 py-5 transition-colors"
+              ondragenter={(event) => { event.preventDefault(); imageDragActive = true; }}
+              ondragover={(event) => { event.preventDefault(); imageDragActive = true; }}
+              ondragleave={(event) => { event.preventDefault(); imageDragActive = false; }}
+              ondrop={handleImageDrop}
+            >
               <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
                   <div class="flex h-10 w-10 items-center justify-center rounded-[4px] bg-bg text-muted">
@@ -558,8 +668,28 @@
           </div>
 
           <div class="flex flex-col gap-2 pt-2 sm:flex-row">
-            <button type="button" disabled={form.isSaving} onclick={saveProperty} class="rounded-[4px] bg-[var(--card-blue)] px-[22px] py-[12px] text-[14px] font-semibold text-white">Save Property</button>
-            <button type="button" class="rounded-[4px] border border-[var(--card-blue)] px-4 py-2 text-[14px] font-semibold text-[var(--card-blue)]">Cancel</button>
+            <button
+              type="button"
+              disabled={form.isSaving}
+              onclick={saveProperty}
+              class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[4px] bg-[var(--card-blue)] px-[22px] py-[12px] text-[14px] font-semibold text-white disabled:opacity-80"
+            >
+              {#if form.isSaving}
+                <svg viewBox="0 0 24 24" class="h-4 w-4 animate-spin fill-none stroke-current stroke-[2]">
+                  <path d="M12 3a9 9 0 1 1-9 9"></path>
+                </svg>
+                Saving...
+              {:else}
+                Save Property
+              {/if}
+            </button>
+            <button
+              type="button"
+              onclick={() => goto('/properties/list')}
+              class="inline-flex min-h-[48px] items-center justify-center rounded-[4px] border border-[var(--card-blue)] px-[22px] py-[12px] text-[14px] font-semibold text-[var(--card-blue)]"
+            >
+              Cancel
+            </button>
           </div>
           {#if form.saveError}
             <p class="text-[14px] font-semibold text-[#dc2626]">{form.saveError}</p>
@@ -645,14 +775,6 @@
       </div>
     </div>
 
-    {#if showSuccess}
-      <div class="pointer-events-none absolute left-1/2 top-[55%] w-[calc(100%-32px)] max-w-[260px] -translate-x-1/2 -translate-y-1/2">
-        <div class="flex items-center justify-between gap-3 rounded-[4px] bg-[#38c86a] px-4 py-3 text-[11px] font-semibold text-white shadow-lg">
-          <span>Property added successfully.</span>
-          <span>x</span>
-        </div>
-      </div>
-    {/if}
   </section>
 </div>
 

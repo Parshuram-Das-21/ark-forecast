@@ -10,6 +10,7 @@ const payloadSchema = z.object({
   city: z.string().min(1),
   state: z.string().min(1),
   country: z.string().min(1),
+  zip: z.string().nullable(),
   propertyType: z.string().nullable(),
   propertySubtype: z.string().nullable(),
   areaSqFt: z.number().nullable(),

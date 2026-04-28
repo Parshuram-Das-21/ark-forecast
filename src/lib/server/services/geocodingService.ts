@@ -3,6 +3,7 @@ type GeocodeInput = {
   street2?: string | null;
   city: string;
   state: string;
+  zip?: string | null;
   country: string;
 };
 
@@ -12,7 +13,7 @@ type GeocodeResult = {
 } | null;
 
 const buildAddressQuery = (input: GeocodeInput) =>
-  [input.street1, input.street2, input.city, input.state, input.country]
+  [input.street1, input.street2, input.city, input.state, input.zip, input.country]
     .map((part) => part?.trim())
     .filter(Boolean)
     .join(', ');

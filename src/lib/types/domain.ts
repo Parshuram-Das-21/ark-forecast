@@ -62,6 +62,7 @@ export interface Property {
     legalBriefDescription?: string;
     legalBriefFullDescription?: string;
   };
+  createdAt?: string;
   riskScore: number;
   riskLabel: 'Low' | 'Moderate' | 'High' | 'Critical';
   likelyDamaged: boolean;
@@ -88,6 +89,7 @@ export interface ServiceRequest {
   id: string;
   requestType: string;
   propertyId: string | null;
+  propertyName: string | null;
   requestedBy: string;
   status: 'Pending' | 'Submitted';
   notes: string;

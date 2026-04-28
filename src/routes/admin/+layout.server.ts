@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { listPendingApprovals } from '$lib/server/auth/approvalService';
+import { serviceRequestsService } from '$lib/server/services/serviceRequestsService';
 
 const ADMIN_AUTH_FLOW_PATHS = [
   '/admin/login',
@@ -33,10 +34,14 @@ export const load = async ({ locals, url }) => {
     throw error(404, 'Not found');
   }
 
-  const pending = await listPendingApprovals();
+  const [pending, allServiceRequests] = await Promise.all([
+    listPendingApprovals(),
+    serviceRequestsService.listAll()
+  ]);
 
   return {
     session: locals.session,
-    pendingApprovalsCount: pending.length
+    pendingApprovalsCount: pending.length,
+    pendingServiceRequestsCount: allServiceRequests.filter((r) => r.status === 'pending').length
   };
 };

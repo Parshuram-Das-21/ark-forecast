@@ -2,6 +2,7 @@
   import { page } from '$app/stores';
 
   export let pendingApprovalsCount = 0;
+  export let pendingServiceRequestsCount = 0;
   export let onNavigate: (() => void) | undefined = undefined;
 
   interface NavItem {
@@ -14,6 +15,7 @@
   $: navItems = [
     { label: 'Dashboard', href: '/admin/dashboard' },
     { label: 'Approvals', href: '/admin/approvals', badge: pendingApprovalsCount },
+    { label: 'Requested Services', href: '/admin/service-requests', badge: pendingServiceRequestsCount },
     { label: 'Users', href: '/admin/users' },
     { label: 'Customers', href: '/admin/customers' },
     { label: 'Activity', href: '/admin/activity' },
