@@ -20,16 +20,13 @@
   let currentPage = 1;
   let lastFilterSignature = '';
 
-  const rowDates: Record<string, string> = {
-    'prop-1': 'Feb 22, 2019 9am',
-    'prop-2': 'Feb 22, 2019 9am',
-    'prop-3': 'Feb 22, 2019 9am',
-    'prop-4': 'Feb 22, 2019 9am'
-  };
-
-  const defaultRowDate = 'Feb 22, 2019 9am';
-
-  const getRowDate = (propertyId: string) => rowDates[propertyId] ?? defaultRowDate;
+  function formatPropertyDate(dateStr?: string): string {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '—';
+    const month = d.toLocaleString('en-US', { month: 'short' });
+    return `${month} ${d.getDate()}, ${d.getFullYear()}`;
+  }
 
   const pageSizeOptions = ['15', '30', '50'].map((label) => ({ value: label, label }));
   const eventTypeOptions = [
@@ -157,7 +154,7 @@
     </button>
   </div>
 
-  <section class="damage-report-shell rounded-[4px] bg-surface px-0 py-0">
+  <section class="damage-report-shell rounded-[12px] bg-surface px-0 py-0">
     <div class="rounded-[12px] border border-border bg-surface-elevated shadow-[0_2px_8px_rgba(16,24,40,0.03)]">
       <div class="border-b border-border px-[18px] py-[24px] sm:px-[35px] sm:py-[30px]">
         <p class="max-w-[1000px] text-[15px] leading-[1.5] text-text">
@@ -199,7 +196,7 @@
         </div>
 
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center">
-          <div class="text-[15px] font-semibold text-text">{selectedIds.length} properties selected</div>
+          <div class="text-[15px] font-semibold text-[#666666] dark:text-[#9099a6]">{selectedIds.length} properties selected</div>
           <button
             type="button"
             on:click={openRequestModal}
@@ -267,15 +264,15 @@
                         <div class="property-thumb__grass"></div>
                       </div>
                     {/if}
-                    <a href={`/properties/${property.id}`} class="text-[14px] font-semibold text-[#2876f6] dark:text-[#67a1ff]">{property.name}</a>
+                    <a href={`/properties/${property.id}`} class="text-[14px] font-semibold text-[#1975ff] dark:text-[#67a1ff]">{property.name}</a>
                   </div>
                 </td>
-                <td data-label="Street" class="border-b border-border py-[18px] pr-[24px] text-[14px] text-muted dark:text-[#d7e0ea]">{property.street1}</td>
-                <td data-label="City" class="border-b border-border py-[18px] pr-[24px] text-[14px] text-muted dark:text-[#d7e0ea]">{property.city}</td>
-                <td data-label="State" class="border-b border-border py-[18px] pr-[24px] text-[14px] text-muted dark:text-[#d7e0ea]">{property.state}</td>
-                <td data-label="Country" class="border-b border-border py-[18px] pr-[24px] text-[14px] text-muted dark:text-[#d7e0ea]">{property.country}</td>
-                <td data-label="Zip" class="border-b border-border py-[18px] pr-[24px] text-[14px] text-muted dark:text-[#d7e0ea]">{property.zip}</td>
-                <td data-label="Date" class="border-b border-border py-[18px] text-[14px] text-muted dark:text-[#d7e0ea]">{getRowDate(property.id)}</td>
+                <td data-label="Street" class="border-b border-border py-[18px] pr-[24px] text-[14px] text-[#545c66] dark:text-[#b3b9c3]">{property.street1}</td>
+                <td data-label="City" class="border-b border-border py-[18px] pr-[24px] text-[14px] text-[#545c66] dark:text-[#b3b9c3]">{property.city}</td>
+                <td data-label="State" class="border-b border-border py-[18px] pr-[24px] text-[14px] text-[#545c66] dark:text-[#b3b9c3]">{property.state}</td>
+                <td data-label="Country" class="border-b border-border py-[18px] pr-[24px] text-[14px] text-[#545c66] dark:text-[#b3b9c3]">{property.country}</td>
+                <td data-label="Zip" class="border-b border-border py-[18px] pr-[24px] text-[14px] text-[#545c66] dark:text-[#b3b9c3]">{property.zip}</td>
+                <td data-label="Date" class="border-b border-border py-[18px] text-[14px] text-[#545c66] dark:text-[#b3b9c3]">{formatPropertyDate(property.createdAt)}</td>
               </tr>
             {/each}
           </tbody>
@@ -291,7 +288,7 @@
               aria-label="Previous page"
               on:click={() => (currentPage = Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
-              class="pagination-button pagination-button--muted"
+              class="pagination-button {currentPage === 1 ? 'pagination-button--disabled' : 'pagination-button--enabled'}"
             >
               <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-none stroke-current stroke-[2.4]">
                 <path d="m15 5-7 7 7 7"></path>
@@ -302,7 +299,7 @@
               aria-label="Next page"
               on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages || totalRows === 0}
-              class="pagination-button pagination-button--active"
+              class="pagination-button {currentPage === totalPages || totalRows === 0 ? 'pagination-button--disabled' : 'pagination-button--enabled'}"
             >
               <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-none stroke-current stroke-[2.4]">
                 <path d="m9 5 7 7-7 7"></path>
@@ -497,22 +494,20 @@
     align-items: center;
     justify-content: center;
     border-radius: 12px;
-    transition: opacity 0.2s ease;
   }
 
   .pagination-button:disabled {
     cursor: not-allowed;
-    opacity: 0.55;
   }
 
-  .pagination-button--muted {
-    background: #3a4455;
-    color: #8e99a9;
+  .pagination-button--disabled {
+    background: #f3f4f6;
+    color: #bec1c6;
   }
 
-  .pagination-button--active {
-    background: #2876f6;
-    color: #fff;
+  .pagination-button--enabled {
+    background: #e6f0ff;
+    color: #1975ff;
   }
 
   :global(.dark) .damage-report-shell {

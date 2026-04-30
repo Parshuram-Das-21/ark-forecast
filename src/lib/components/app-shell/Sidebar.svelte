@@ -28,7 +28,7 @@
       label: 'Reports',
       children: [
         { href: '/reports/damage', label: 'Damage Report' },
-        { href: '/reports/request', label: 'Request Report' }
+        { href: '/reports/request', label: 'Request Report', disabled: true }
       ]
     },
     { href: '/actions', label: 'Actions' },
@@ -121,14 +121,20 @@
 
             <div class="space-y-0.5 pl-8">
               {#each item.children as child}
-                <a
-                  href={child.href}
-                  class:child-active={isActive(child.href, $page.url.pathname)}
-                  class="sidebar-nav-item sidebar-nav-text block rounded-[12px] px-4 py-[7px] text-[12px] font-semibold leading-[1.2] text-muted transition hover:bg-bg"
-                  on:click={onNavigate}
-                >
-                  {child.label}
-                </a>
+                {#if child.disabled}
+                  <span class="block rounded-[12px] px-4 py-[7px] text-[12px] font-semibold leading-[1.2] opacity-40 text-muted">
+                    {child.label}
+                  </span>
+                {:else}
+                  <a
+                    href={child.href}
+                    class:child-active={isActive(child.href, $page.url.pathname)}
+                    class="sidebar-nav-item sidebar-nav-text block rounded-[12px] px-4 py-[7px] text-[12px] font-semibold leading-[1.2] text-muted transition hover:bg-bg"
+                    on:click={onNavigate}
+                  >
+                    {child.label}
+                  </a>
+                {/if}
               {/each}
             </div>
           </details>
