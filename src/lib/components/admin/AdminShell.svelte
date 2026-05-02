@@ -9,13 +9,14 @@
   };
   export let pendingApprovalsCount = 0;
   export let pendingServiceRequestsCount = 0;
+  export let pendingDamageRequestsCount = 0;
 
   let mobileNavOpen = false;
 </script>
 
 <div class="flex min-h-screen bg-bg">
   <div class="sticky top-0 hidden h-screen w-60 shrink-0 lg:block">
-    <AdminSidebar {pendingApprovalsCount} {pendingServiceRequestsCount} />
+    <AdminSidebar {pendingApprovalsCount} {pendingServiceRequestsCount} {pendingDamageRequestsCount} />
   </div>
   <div class="flex min-w-0 flex-1 flex-col">
     <AdminTopbar {session} onMenuToggle={() => (mobileNavOpen = true)} />
@@ -48,6 +49,6 @@
         </svg>
       </button>
     </div>
-    <AdminSidebar {pendingApprovalsCount} {pendingServiceRequestsCount} onNavigate={() => (mobileNavOpen = false)} />
+    <AdminSidebar {pendingApprovalsCount} {pendingServiceRequestsCount} {pendingDamageRequestsCount} onNavigate={() => (mobileNavOpen = false)} />
   </div>
 {/if}

@@ -3,6 +3,7 @@
 
   export let pendingApprovalsCount = 0;
   export let pendingServiceRequestsCount = 0;
+  export let pendingDamageRequestsCount = 0;
   export let onNavigate: (() => void) | undefined = undefined;
 
   interface NavItem {
@@ -16,6 +17,7 @@
     { label: 'Dashboard', href: '/admin/dashboard' },
     { label: 'Approvals', href: '/admin/approvals', badge: pendingApprovalsCount },
     { label: 'Requested Services', href: '/admin/service-requests', badge: pendingServiceRequestsCount },
+    { label: 'Damage Reports', href: '/admin/damage-reports', badge: pendingDamageRequestsCount },
     { label: 'Users', href: '/admin/users' },
     { label: 'Customers', href: '/admin/customers' },
     { label: 'Activity', href: '/admin/activity' },

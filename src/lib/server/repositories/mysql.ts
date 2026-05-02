@@ -1023,6 +1023,35 @@ export const mysqlUserRepository: UserRepository = {
   }
 };
 
+function mapDamageRequestRow(row: RowDataPacket): import('./types').AdminDamageReportRequest {
+  return {
+    id:                   row.id as number,
+    customerId:           row.customer_id as number,
+    companyName:          row.company_name as string,
+    requestedByFullName:  row.requested_by_full_name as string,
+    requestedByEmail:     row.requested_by_email as string,
+    propertyId:           (row.property_id as number | null) ?? null,
+    propertyName:         (row.property_name as string | null) ?? null,
+    propertyAddress:      (row.property_address as string | null) ?? null,
+    propertyStreet:       (row.property_street as string | null) ?? null,
+    propertyCity:         (row.property_city as string | null) ?? null,
+    propertyState:        (row.property_state as string | null) ?? null,
+    propertyZip:          (row.property_zip as string | null) ?? null,
+    propertyCounty:       (row.property_county as string | null) ?? null,
+    customerEmail:        (row.customer_email as string | null) ?? null,
+    customerPhone:        (row.customer_phone as string | null) ?? null,
+    propertyImagePath:    (row.property_image_path as string | null) ?? null,
+    startDate:            row.start_date as string,
+    endDate:              row.end_date as string,
+    eventTypes:           JSON.parse(row.event_types_json ?? '[]') as string[],
+    status:               row.status as import('./types').DamageRequestStatus,
+    notes:                (row.notes as string | null) ?? null,
+    createdAt:            row.created_at as string,
+    updatedAt:            row.updated_at as string,
+    reportId:             (row.report_id as number | null) ?? null
+  };
+}
+
 export const mysqlServiceRequestRepository: ServiceRequestRepository = {
   async list(context) {
     const pool = getArkDashboardPool();
@@ -1133,6 +1162,7 @@ export const mysqlServiceRequestRepository: ServiceRequestRepository = {
     const pool = getArkDashboardPool();
     const customerId = context?.customerId ?? (await resolveDefaultCustomerId());
     const requestedByUserId = context?.userId ?? (await resolveDefaultUserId());
+    const numericPropertyId = parseNumericId(input.propertyId);
     const [result] = await pool.query<ResultSetHeader>(
       `
         INSERT INTO damage_report_requests (
@@ -1142,25 +1172,282 @@ export const mysqlServiceRequestRepository: ServiceRequestRepository = {
           start_date,
           end_date,
           event_types_json,
-          criteria_json,
           status,
           delivery_email,
           notes
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, 'submitted', NULL, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, 'pending', NULL, ?)
       `,
       [
         customerId,
         requestedByUserId,
-        JSON.stringify(input.propertyIds.map((propertyId) => parseNumericId(propertyId)).filter(Number.isFinite)),
+        JSON.stringify([numericPropertyId]),
         input.startDate,
         input.endDate,
         JSON.stringify(input.eventTypes),
-        JSON.stringify(input.criteria),
         input.notes
       ]
     );
 
     return { id: result.insertId };
+  },
+
+  async hasOpenDamageRequest(propertyId, startDate, endDate, context) {
+    const pool = getArkDashboardPool();
+    const customerId = context.customerId;
+    const numericPropertyId = parseNumericId(propertyId);
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT 1 FROM damage_report_requests
+       WHERE customer_id = ?
+         AND JSON_CONTAINS(property_ids_json, JSON_ARRAY(?))
+         AND start_date = ?
+         AND end_date = ?
+         AND status IN ('pending', 'processing', 'report_generated')
+       LIMIT 1`,
+      [customerId, numericPropertyId, startDate, endDate]
+    );
+    return rows.length > 0;
+  },
+
+  async listAllDamageReportRequests() {
+    const pool = getArkDashboardPool();
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT
+         drr.id,
+         drr.customer_id,
+         c.name                                                                    AS company_name,
+         CONCAT(u.first_name, ' ', u.last_name)                                   AS requested_by_full_name,
+         u.email                                                                   AS requested_by_email,
+         p.name                                                                    AS property_name,
+         CASE WHEN p.id IS NOT NULL
+           THEN CONCAT(p.street_1, ', ', p.city, ', ', p.state)
+           ELSE NULL
+         END                                                                       AS property_address,
+         p.street_1                                                                AS property_street,
+         p.city                                                                    AS property_city,
+         p.state                                                                   AS property_state,
+         p.postal_code                                                             AS property_zip,
+         CASE
+           WHEN p.notes LIKE 'Imported county:%'
+             THEN NULLIF(TRIM(SUBSTRING(p.notes, LOCATE(':', p.notes) + 1)), '')
+           ELSE NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.advanced_details_json, '$.accParcelStateCounty')), 'null')
+         END                                                                       AS property_county,
+         c.primary_email                                                           AS customer_email,
+         c.primary_phone                                                           AS customer_phone,
+         (SELECT pi.storage_path FROM property_images pi WHERE pi.property_id = p.id ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS property_image_path,
+         CAST(JSON_UNQUOTE(JSON_EXTRACT(drr.property_ids_json, '$[0]')) AS UNSIGNED) AS property_id,
+         DATE_FORMAT(drr.start_date, '%Y-%m-%d')                                  AS start_date,
+         DATE_FORMAT(drr.end_date,   '%Y-%m-%d')                                  AS end_date,
+         drr.event_types_json,
+         drr.status,
+         drr.notes,
+         DATE_FORMAT(drr.created_at, '%Y-%m-%dT%H:%i:%sZ')                       AS created_at,
+         DATE_FORMAT(drr.updated_at, '%Y-%m-%dT%H:%i:%sZ')                       AS updated_at,
+         dr.id                                                                     AS report_id
+       FROM damage_report_requests drr
+       INNER JOIN customers c ON c.id = drr.customer_id
+       INNER JOIN users     u ON u.id = drr.requested_by_user_id
+       LEFT  JOIN properties p
+              ON p.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(drr.property_ids_json, '$[0]')) AS UNSIGNED)
+       LEFT  JOIN damage_reports dr ON dr.damage_request_id = drr.id
+       ORDER BY drr.created_at DESC, drr.id DESC`
+    );
+    return rows.map(mapDamageRequestRow);
+  },
+
+  async listCustomerDamageReportRequests(context) {
+    const pool = getArkDashboardPool();
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT
+         drr.id,
+         p.name                                                                    AS property_name,
+         CASE WHEN p.id IS NOT NULL
+           THEN CONCAT(p.street_1, ', ', p.city, ', ', p.state)
+           ELSE NULL
+         END                                                                       AS property_address,
+         DATE_FORMAT(drr.start_date, '%Y-%m-%d')                                  AS start_date,
+         DATE_FORMAT(drr.end_date,   '%Y-%m-%d')                                  AS end_date,
+         drr.event_types_json,
+         drr.status,
+         drr.notes,
+         DATE_FORMAT(drr.created_at, '%Y-%m-%dT%H:%i:%sZ')                       AS created_at,
+         dr.id                                                                     AS report_id,
+         DATE_FORMAT(dr.sent_at, '%Y-%m-%dT%H:%i:%sZ')                           AS sent_at
+       FROM damage_report_requests drr
+       LEFT JOIN properties p
+              ON p.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(drr.property_ids_json, '$[0]')) AS UNSIGNED)
+       LEFT JOIN damage_reports dr ON dr.damage_request_id = drr.id
+       WHERE drr.customer_id = ?
+       ORDER BY drr.created_at DESC`,
+      [context.customerId]
+    );
+    return rows.map((r) => ({
+      id:              r.id as number,
+      propertyName:    (r.property_name as string | null) ?? null,
+      propertyAddress: (r.property_address as string | null) ?? null,
+      startDate:       r.start_date as string,
+      endDate:         r.end_date as string,
+      eventTypes:      JSON.parse(r.event_types_json ?? '[]') as string[],
+      status:          r.status as import('./types').DamageRequestStatus,
+      notes:           (r.notes as string | null) ?? null,
+      createdAt:       r.created_at as string,
+      reportId:        (r.report_id as number | null) ?? null,
+      sentAt:          (r.sent_at as string | null) ?? null
+    }));
+  },
+
+  async updateDamageRequestStatus(id, status) {
+    const pool = getArkDashboardPool();
+    await pool.query(
+      `UPDATE damage_report_requests SET status = ?, updated_at = NOW() WHERE id = ?`,
+      [status, id]
+    );
+  },
+
+  async getDamageReportRequestById(id) {
+    const pool = getArkDashboardPool();
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT
+         drr.id,
+         drr.customer_id,
+         c.name                                                                    AS company_name,
+         CONCAT(u.first_name, ' ', u.last_name)                                   AS requested_by_full_name,
+         u.email                                                                   AS requested_by_email,
+         p.name                                                                    AS property_name,
+         CASE WHEN p.id IS NOT NULL
+           THEN CONCAT(p.street_1, ', ', p.city, ', ', p.state)
+           ELSE NULL
+         END                                                                       AS property_address,
+         p.street_1                                                                AS property_street,
+         p.city                                                                    AS property_city,
+         p.state                                                                   AS property_state,
+         p.postal_code                                                             AS property_zip,
+         CASE
+           WHEN p.notes LIKE 'Imported county:%'
+             THEN NULLIF(TRIM(SUBSTRING(p.notes, LOCATE(':', p.notes) + 1)), '')
+           ELSE NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.advanced_details_json, '$.accParcelStateCounty')), 'null')
+         END                                                                       AS property_county,
+         c.primary_email                                                           AS customer_email,
+         c.primary_phone                                                           AS customer_phone,
+         (SELECT pi.storage_path FROM property_images pi WHERE pi.property_id = p.id ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS property_image_path,
+         CAST(JSON_UNQUOTE(JSON_EXTRACT(drr.property_ids_json, '$[0]')) AS UNSIGNED) AS property_id,
+         DATE_FORMAT(drr.start_date, '%Y-%m-%d')                                  AS start_date,
+         DATE_FORMAT(drr.end_date,   '%Y-%m-%d')                                  AS end_date,
+         drr.event_types_json,
+         drr.status,
+         drr.notes,
+         DATE_FORMAT(drr.created_at, '%Y-%m-%dT%H:%i:%sZ')                       AS created_at,
+         DATE_FORMAT(drr.updated_at, '%Y-%m-%dT%H:%i:%sZ')                       AS updated_at,
+         dr.id                                                                     AS report_id
+       FROM damage_report_requests drr
+       INNER JOIN customers c ON c.id = drr.customer_id
+       INNER JOIN users     u ON u.id = drr.requested_by_user_id
+       LEFT  JOIN properties p
+              ON p.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(drr.property_ids_json, '$[0]')) AS UNSIGNED)
+       LEFT  JOIN damage_reports dr ON dr.damage_request_id = drr.id
+       WHERE drr.id = ?
+       LIMIT 1`,
+      [id]
+    );
+    return rows.length ? mapDamageRequestRow(rows[0]) : null;
+  },
+
+  async createDamageReport(input) {
+    const pool = getArkDashboardPool();
+    const [result] = await pool.query<import('mysql2').ResultSetHeader>(
+      `INSERT INTO damage_reports
+         (damage_request_id, customer_id, property_id, file_path, file_size_bytes, generated_by_admin_id)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        input.damageRequestId,
+        input.customerId,
+        input.propertyId ?? null,
+        input.filePath,
+        input.fileSizeBytes,
+        input.generatedByAdminId
+      ]
+    );
+    return { id: result.insertId };
+  },
+
+  async getDamageReportById(reportId) {
+    const pool = getArkDashboardPool();
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT
+         id,
+         damage_request_id,
+         customer_id,
+         property_id,
+         file_path,
+         file_size_bytes,
+         DATE_FORMAT(generated_at,  '%Y-%m-%dT%H:%i:%sZ') AS generated_at,
+         generated_by_admin_id,
+         DATE_FORMAT(previewed_at,  '%Y-%m-%dT%H:%i:%sZ') AS previewed_at,
+         DATE_FORMAT(sent_at,       '%Y-%m-%dT%H:%i:%sZ') AS sent_at,
+         status
+       FROM damage_reports
+       WHERE id = ?
+       LIMIT 1`,
+      [reportId]
+    );
+    if (!rows.length) return null;
+    const r = rows[0];
+    return {
+      id:                 r.id as number,
+      damageRequestId:    r.damage_request_id as number,
+      customerId:         r.customer_id as number,
+      propertyId:         (r.property_id as number | null) ?? null,
+      filePath:           r.file_path as string,
+      fileSizeBytes:      (r.file_size_bytes as number | null) ?? null,
+      generatedAt:        r.generated_at as string,
+      generatedByAdminId: r.generated_by_admin_id as number,
+      previewedAt:        (r.previewed_at as string | null) ?? null,
+      sentAt:             (r.sent_at as string | null) ?? null,
+      status:             r.status as import('./types').DamageReportStatus
+    };
+  },
+
+  async stampDamageReportPreviewed(reportId) {
+    const pool = getArkDashboardPool();
+    await pool.query(
+      `UPDATE damage_reports SET previewed_at = NOW() WHERE id = ? AND previewed_at IS NULL`,
+      [reportId]
+    );
+  },
+
+  async stampDamageReportSent(reportId) {
+    const pool = getArkDashboardPool();
+    await pool.query(
+      `UPDATE damage_reports SET sent_at = NOW(), status = 'sent' WHERE id = ?`,
+      [reportId]
+    );
+  },
+
+  async getPropertyEventHistory(propertyId, startDate, endDate, eventTypes) {
+    if (!eventTypes.length) return [];
+    const pool = getArkDashboardPool();
+    const placeholders = eventTypes.map(() => '?').join(', ');
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT
+         peh.event_type,
+         DATE_FORMAT(peh.event_date, '%Y-%m-%d') AS event_date,
+         DATE_FORMAT(peh.event_date, '%H:%i:%s') AS event_time_utc,
+         peh.impact_significance,
+         peh.severity_probability
+       FROM property_event_history peh
+       WHERE peh.property_id = ?
+         AND peh.event_type IN (${placeholders})
+         AND DATE(peh.event_date) >= ?
+         AND DATE(peh.event_date) <= ?
+       ORDER BY peh.event_date ASC`,
+      [propertyId, ...eventTypes, startDate, endDate]
+    );
+    return rows.map(r => ({
+      eventType:           r.event_type as string,
+      eventDate:           r.event_date as string,
+      eventTimeUtc:        r.event_time_utc as string,
+      impactSignificance:  r.impact_significance != null ? parseFloat(r.impact_significance as string) : null,
+      severityProbability: (r.severity_probability as number | null) ?? null
+    }));
   }
 };
 

@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import ForecastArtwork from '$components/ui/ForecastArtwork.svelte';
   import SelectField from '$components/ui/SelectField.svelte';
+  import RequestDamageReportModal from '$components/reports/RequestDamageReportModal.svelte';
   import type { ForecastCard } from '$services/weather/metNo';
   import type { AlertRecord } from '$types/domain';
 
@@ -36,10 +37,6 @@
       closeForecastDetail();
       return;
     }
-    if (showDamageReportModal) {
-      closeDamageReportModal();
-      return;
-    }
     if (showDeletePropertyModal) {
       closeDeletePropertyModal();
     }
@@ -67,13 +64,6 @@
       isDeletingProperty = false;
     }
   };
-  let damageReport = {
-    startDate: '',
-    endDate: '',
-    eventType: 'Event Type',
-    criteria: ''
-  };
-
   const currency = (value: number) =>
     new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -265,12 +255,6 @@
   ];
 
   const sortOptions = [{ value: 'sort', label: 'Sort by' }];
-  const reportEventTypeOptions = [
-    { value: 'Event Type', label: 'Event Type' },
-    { value: 'Weather Event', label: 'Weather Event' },
-    { value: 'Hail', label: 'Hail' },
-    { value: 'Wind', label: 'Wind' }
-  ];
 </script>
 
 <div class="mx-auto w-full space-y-4 px-4 pb-[24px] pt-[12px] sm:px-5 xl:max-w-[1248px] lg:px-[30px] lg:pb-[32px] lg:pt-[18px]">
@@ -759,73 +743,11 @@
   </div>
 {/if}
 
-{#if showDamageReportModal}
-  <div
-    class="fixed inset-0 z-40 overflow-y-auto bg-[#151a23]/38 px-4 py-8 backdrop-blur-[1px] sm:py-20"
-    role="button"
-    tabindex="0"
-    aria-label="Close damage report modal"
-    on:click={(event) => {
-      if (event.target === event.currentTarget) closeDamageReportModal();
-    }}
-    on:keydown={(event) => {
-      if (event.target !== event.currentTarget) return;
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        closeDamageReportModal();
-      }
-    }}
-  >
-    <div class="flex min-h-full items-start justify-center">
-    <div class="w-full max-w-[440px] rounded-[3px] border border-[#dde5ef] bg-white p-4 shadow-[0_30px_60px_rgba(17,24,39,0.16)] dark:border-[#425269] dark:bg-[#283345]">
-      <div class="flex items-start justify-between gap-3">
-        <h2 class="text-[18px] font-bold text-text">Request Damage Report</h2>
-        <button type="button" class="text-text" aria-label="Close damage report dialog" on:click={closeDamageReportModal}>
-          <svg viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current stroke-[2]">
-            <path d="m6 6 12 12"></path>
-            <path d="m18 6-12 12"></path>
-          </svg>
-        </button>
-      </div>
-
-      <div class="mt-4 grid gap-3 md:grid-cols-2">
-        <label class="space-y-1.5">
-          <span class="text-[8px] font-semibold text-text">Start Date</span>
-          <input bind:value={damageReport.startDate} class="h-8 w-full rounded-[3px] border border-[#dee6f0] bg-white px-2.5 text-[9px] text-text outline-none dark:border-[#4b5b72] dark:bg-[#253040]" />
-        </label>
-        <label class="space-y-1.5">
-          <span class="text-[8px] font-semibold text-text">End Date</span>
-          <input bind:value={damageReport.endDate} class="h-8 w-full rounded-[3px] border border-[#dee6f0] bg-white px-2.5 text-[9px] text-text outline-none dark:border-[#4b5b72] dark:bg-[#253040]" />
-        </label>
-        <label class="space-y-1.5">
-          <span class="text-[8px] font-semibold text-text">Event Type</span>
-          <SelectField
-            bind:value={damageReport.eventType}
-            options={reportEventTypeOptions}
-            buttonClass="relative h-8 w-full rounded-[3px] border border-[#dee6f0] bg-white px-2.5 pr-8 text-left text-[9px] text-text outline-none dark:border-[#4b5b72] dark:bg-[#253040]"
-            menuClass="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-[6px] border border-[#dee6f0] bg-white shadow-[0_14px_30px_rgba(15,23,42,0.14)] dark:border-[#4b5b72] dark:bg-[#253040]"
-            optionClass="block w-full px-2.5 py-2 text-left text-[9px] text-text transition hover:bg-[#f3f6fb] dark:hover:bg-[#334257]"
-            selectedOptionClass="bg-[#f3f6fb] dark:bg-[#334257]"
-          />
-        </label>
-        <label class="space-y-1.5">
-          <span class="text-[8px] font-semibold text-text">Criteria</span>
-          <input bind:value={damageReport.criteria} class="h-8 w-full rounded-[3px] border border-[#dee6f0] bg-white px-2.5 text-[9px] text-text outline-none dark:border-[#4b5b72] dark:bg-[#253040]" />
-        </label>
-      </div>
-
-      <div class="mt-4 flex items-center gap-2">
-        <button type="button" class="rounded-[3px] border border-[#e2e7f0] bg-[#f5f7fb] px-3 py-1.5 text-[8px] font-semibold text-[#c9d0da] dark:border-[#4b5b72] dark:bg-[#364459] dark:text-[#93a2b7]">
-          Request Report
-        </button>
-        <button type="button" class="rounded-[3px] border border-[#2c7df7] bg-white px-3 py-1.5 text-[8px] font-semibold text-[#2c7df7] dark:bg-transparent" on:click={closeDamageReportModal}>
-          Cancel
-        </button>
-      </div>
-    </div>
-    </div>
-  </div>
-{/if}
+<RequestDamageReportModal
+  open={showDamageReportModal}
+  property={{ id: data.property.id, name: data.property.name }}
+  on:close={closeDamageReportModal}
+/>
 
 <style>
   .property-summary-block {

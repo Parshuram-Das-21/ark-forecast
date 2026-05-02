@@ -28,7 +28,7 @@
       label: 'Reports',
       children: [
         { href: '/reports/damage', label: 'Damage Report' },
-        { href: '/reports/request', label: 'Request Report', disabled: true }
+        { href: '/reports/history', label: 'Requested Reports' }
       ]
     },
     { href: '/actions', label: 'Actions' },

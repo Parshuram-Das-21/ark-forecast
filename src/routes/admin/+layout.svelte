@@ -6,6 +6,7 @@
     session: { firstName: string; lastName: string; email: string };
     pendingApprovalsCount: number;
     pendingServiceRequestsCount: number;
+    pendingDamageRequestsCount: number;
   };
 
   // Admin auth-flow pages render their own chrome (AdminAuthPanel) — skip
@@ -27,7 +28,7 @@
 {#if isAuthFlowPage}
   <slot />
 {:else}
-  <AdminShell session={data.session} pendingApprovalsCount={data.pendingApprovalsCount} pendingServiceRequestsCount={data.pendingServiceRequestsCount}>
+  <AdminShell session={data.session} pendingApprovalsCount={data.pendingApprovalsCount} pendingServiceRequestsCount={data.pendingServiceRequestsCount} pendingDamageRequestsCount={data.pendingDamageRequestsCount}>
     <slot />
   </AdminShell>
 {/if}

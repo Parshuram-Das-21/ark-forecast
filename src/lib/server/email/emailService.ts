@@ -331,3 +331,102 @@ export const renderAdminInviteEmail = (
     '— The ArkForecast Team'
   ].join('\n')
 });
+
+// -------- damage report templates --------
+
+export const renderDamageRequestConfirmation = (
+  firstName: string,
+  propertyName: string,
+  startDate: string,
+  endDate: string
+): EmailMessage => ({
+  to: '',
+  subject: 'ArkForecast — Damage report request received',
+  text: [
+    `Hi ${firstName},`,
+    '',
+    'We received your damage report request and our team is reviewing it.',
+    '',
+    `Property:    ${propertyName}`,
+    `Date range:  ${startDate} to ${endDate}`,
+    '',
+    "You'll receive another email when your report is ready.",
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+export const renderDamageReportDelivered = (
+  firstName: string,
+  propertyName: string,
+  reportUrl: string
+): EmailMessage => ({
+  to: '',
+  subject: 'ArkForecast — Your damage report is ready',
+  text: [
+    `Hi ${firstName},`,
+    '',
+    `Your damage report for ${propertyName} is ready to view.`,
+    '',
+    `View report: ${reportUrl}`,
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+// -------- damage report structured-log senders --------
+
+export interface DamageRequestConfirmationParams {
+  to: string;
+  customerName: string;
+  requestId: number;
+  propertyName: string;
+  dateRange: string;
+}
+
+export interface DamageReportDeliveredParams {
+  to: string;
+  customerName: string;
+  requestId: number;
+  propertyName: string;
+  dashboardUrl: string;
+}
+
+export function sendDamageRequestConfirmation(params: DamageRequestConfirmationParams): void {
+  getEmailService()
+    .send({
+      to:      params.to,
+      subject: 'ArkForecast — Damage report request received',
+      text: [
+        `Hi ${params.customerName},`,
+        '',
+        'We received your damage report request and our team is reviewing it.',
+        '',
+        `Property:    ${params.propertyName}`,
+        `Date range:  ${params.dateRange}`,
+        '',
+        "You'll receive another email when your report is ready.",
+        '',
+        '— The ArkForecast Team'
+      ].join('\n')
+    })
+    .catch((err: unknown) => console.error('[email:damage-request-confirmation]', err));
+}
+
+export function sendDamageReportDelivered(params: DamageReportDeliveredParams): void {
+  getEmailService()
+    .send({
+      to:      params.to,
+      subject: 'ArkForecast — Your damage report is ready',
+      text: [
+        `Hi ${params.customerName},`,
+        '',
+        `Your damage report for ${params.propertyName} is ready to view.`,
+        '',
+        `View report: ${params.dashboardUrl}`,
+        '',
+        '— The ArkForecast Team'
+      ].join('\n')
+    })
+    .catch((err: unknown) => console.error('[email:damage-report-delivered]', err));
+}

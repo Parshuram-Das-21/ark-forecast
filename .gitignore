@@ -18,6 +18,7 @@
 
 # Local uploaded/runtime files
 /static/uploads/
+/storage/
 
 # Local tools/binaries
 /tools/

@@ -186,6 +186,37 @@ export const mockServiceRequestRepository: ServiceRequestRepository = {
     return Promise.resolve({
       id: Date.now()
     });
+  },
+
+  hasOpenDamageRequest() {
+    return Promise.resolve(false);
+  },
+  listAllDamageReportRequests() {
+    return Promise.resolve([]);
+  },
+  listCustomerDamageReportRequests() {
+    return Promise.resolve([]);
+  },
+  updateDamageRequestStatus() {
+    return Promise.resolve();
+  },
+  getDamageReportRequestById() {
+    return Promise.resolve(null);
+  },
+  createDamageReport() {
+    return Promise.resolve({ id: Date.now() });
+  },
+  getDamageReportById() {
+    return Promise.resolve(null);
+  },
+  stampDamageReportPreviewed() {
+    return Promise.resolve();
+  },
+  stampDamageReportSent() {
+    return Promise.resolve();
+  },
+  getPropertyEventHistory() {
+    return Promise.resolve([]);
   }
 };
 

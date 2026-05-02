@@ -19,15 +19,10 @@ export interface AlertPreferenceInput {
 }
 
 export interface DamageReportRequestInput {
-  propertyIds: string[];
-  startDate: string | null;
-  endDate: string | null;
+  propertyId: string;
+  startDate: string;
+  endDate: string;
   eventTypes: string[];
-  criteria: {
-    operator: string;
-    keyword: string | null;
-    pageSize: number;
-  };
   notes: string | null;
 }
 
@@ -145,12 +140,109 @@ export interface AdminServiceRequest {
   updatedAt: string;
 }
 
+export type DamageRequestStatus =
+  | 'pending'
+  | 'processing'
+  | 'report_generated'
+  | 'sent'
+  | 'failed'
+  | 'cancelled';
+
+export interface AdminDamageReportRequest {
+  id: number;
+  customerId: number;
+  companyName: string;
+  requestedByFullName: string;
+  requestedByEmail: string;
+  propertyId: number | null;
+  propertyName: string | null;
+  propertyAddress: string | null;
+  propertyStreet: string | null;
+  propertyCity: string | null;
+  propertyState: string | null;
+  propertyZip: string | null;
+  propertyCounty: string | null;
+  propertyImagePath: string | null;
+  customerEmail: string | null;
+  customerPhone: string | null;
+  startDate: string;
+  endDate: string;
+  eventTypes: string[];
+  status: DamageRequestStatus;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  reportId: number | null;
+}
+
+export interface PropertyEventRecord {
+  eventType: string;
+  eventDate: string;
+  eventTimeUtc: string;
+  impactSignificance: number | null;
+  severityProbability: number | null;
+}
+
+export type DamageReportStatus = 'generated' | 'sent' | 'failed';
+
+export interface CustomerDamageReportRequest {
+  id: number;
+  propertyName: string | null;
+  propertyAddress: string | null;
+  startDate: string;
+  endDate: string;
+  eventTypes: string[];
+  status: DamageRequestStatus;
+  notes: string | null;
+  createdAt: string;
+  reportId: number | null;
+  sentAt: string | null;
+}
+
+export interface DamageReport {
+  id: number;
+  damageRequestId: number;
+  customerId: number;
+  propertyId: number | null;
+  filePath: string;
+  fileSizeBytes: number | null;
+  generatedAt: string;
+  generatedByAdminId: number;
+  previewedAt: string | null;
+  sentAt: string | null;
+  status: DamageReportStatus;
+}
+
+export interface DamageReportCreateInput {
+  damageRequestId: number;
+  customerId: number;
+  propertyId: number | null;
+  filePath: string;
+  fileSizeBytes: number;
+  generatedByAdminId: number;
+}
+
 export interface ServiceRequestRepository {
   list(context?: RepositoryContext): Promise<ServiceRequest[]>;
   create(input: ServiceRequestCreateInput, context: RepositoryContext): Promise<{ id: number }>;
   listAll(): Promise<AdminServiceRequest[]>;
   markCompleted(id: number): Promise<void>;
   createDamageReportRequest(input: DamageReportRequestInput, context: RepositoryContext): Promise<{ id: number }>;
+  hasOpenDamageRequest(propertyId: string, startDate: string, endDate: string, context: RepositoryContext): Promise<boolean>;
+  listAllDamageReportRequests(): Promise<AdminDamageReportRequest[]>;
+  listCustomerDamageReportRequests(context: RepositoryContext): Promise<CustomerDamageReportRequest[]>;
+  updateDamageRequestStatus(id: number, status: DamageRequestStatus): Promise<void>;
+  getDamageReportRequestById(id: number): Promise<AdminDamageReportRequest | null>;
+  createDamageReport(input: DamageReportCreateInput): Promise<{ id: number }>;
+  getDamageReportById(reportId: number): Promise<DamageReport | null>;
+  stampDamageReportPreviewed(reportId: number): Promise<void>;
+  stampDamageReportSent(reportId: number): Promise<void>;
+  getPropertyEventHistory(
+    propertyId: number,
+    startDate: string,
+    endDate: string,
+    eventTypes: string[]
+  ): Promise<PropertyEventRecord[]>;
 }
 
 export interface DashboardRepository {
