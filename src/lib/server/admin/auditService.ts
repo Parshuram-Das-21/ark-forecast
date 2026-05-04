@@ -27,7 +27,10 @@ export type EventType =
   | 'session.admin_expired'
   | 'settings.tos_version_changed'
   | 'settings.domain_added'
-  | 'settings.domain_removed';
+  | 'settings.domain_removed'
+  | 'invite_request.submitted'
+  | 'invite_request.approved'
+  | 'invite_request.rejected';
 
 export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   'admin.bootstrapped': 'Admin bootstrapped',
@@ -51,7 +54,10 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   'session.admin_expired': 'Admin session expired',
   'settings.tos_version_changed': 'Terms version bumped',
   'settings.domain_added': 'Approved domain added',
-  'settings.domain_removed': 'Approved domain removed'
+  'settings.domain_removed': 'Approved domain removed',
+  'invite_request.submitted': 'Invite request submitted',
+  'invite_request.approved': 'Invite request approved',
+  'invite_request.rejected': 'Invite request rejected'
 };
 
 const VALID_EVENT_TYPES = new Set<string>(Object.keys(EVENT_TYPE_LABELS));

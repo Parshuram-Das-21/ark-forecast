@@ -430,3 +430,71 @@ export function sendDamageReportDelivered(params: DamageReportDeliveredParams): 
     })
     .catch((err: unknown) => console.error('[email:damage-report-delivered]', err));
 }
+
+// -------- invite request templates --------
+
+/** Sent to all active platform admins when a customer submits a new invite request. */
+export const renderInviteRequestNotificationEmail = (
+  adminFirstName: string,
+  requesterName: string,
+  companyName: string,
+  inviteeEmail: string,
+  reviewUrl: string
+): EmailMessage => ({
+  to: '',
+  subject: `[ArkForecast] New user invite request — ${companyName}`,
+  text: [
+    `Hi ${adminFirstName},`,
+    '',
+    `${requesterName} from ${companyName} has submitted a user invite request.`,
+    '',
+    `Invitee email: ${inviteeEmail}`,
+    '',
+    'Review and approve or reject the request in the admin console:',
+    '',
+    reviewUrl,
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+/** Sent to the customer user who submitted the invite request when it is approved. */
+export const renderInviteRequestApprovedEmail = (
+  requesterFirstName: string,
+  inviteeFirstName: string,
+  inviteeEmail: string
+): EmailMessage => ({
+  to: '',
+  subject: 'Your ArkForecast invite request was approved',
+  text: [
+    `Hi ${requesterFirstName},`,
+    '',
+    `Your request to invite ${inviteeFirstName} (${inviteeEmail}) has been approved.`,
+    'An invite email with account setup instructions has been sent to them.',
+    '',
+    '— The ArkForecast Team'
+  ].join('\n')
+});
+
+/** Sent to the customer user who submitted the invite request when it is rejected. */
+export const renderInviteRequestRejectedEmail = (
+  requesterFirstName: string,
+  inviteeFirstName: string,
+  inviteeEmail: string,
+  reason: string | null
+): EmailMessage => ({
+  to: '',
+  subject: 'Your ArkForecast invite request was not approved',
+  text: [
+    `Hi ${requesterFirstName},`,
+    '',
+    `Your request to invite ${inviteeFirstName} (${inviteeEmail}) was not approved at this time.`,
+    reason ? `Reason: ${reason}` : '',
+    '',
+    'If you have questions, please contact your ArkForecast account team.',
+    '',
+    '— The ArkForecast Team'
+  ]
+    .filter((line) => line !== null && line !== undefined)
+    .join('\n')
+});

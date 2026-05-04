@@ -270,7 +270,7 @@
               bind:value={alertFilter}
               options={alertOptions}
               placeholder="Select Alert"
-              buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[15px] font-medium text-text"
+              buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[15px] font-medium text-muted"
               menuClass="absolute left-0 right-0 z-20 mt-2 rounded-[12px] border border-border bg-surface shadow-[0_18px_40px_rgba(15,23,42,0.14)]"
               optionClass="block w-full px-5 py-3 text-left text-[15px] text-text transition hover:bg-bg"
               selectedOptionClass="bg-bg"
@@ -283,8 +283,8 @@
               id="alert-state"
               bind:value={stateFilter}
               options={stateOptions}
-              placeholder=""
-              buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[15px] font-medium text-text"
+              placeholder="Select State"
+              buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[15px] font-medium text-muted"
               menuClass="absolute left-0 right-0 z-20 mt-2 rounded-[12px] border border-border bg-surface shadow-[0_18px_40px_rgba(15,23,42,0.14)]"
               optionClass="block w-full px-5 py-3 text-left text-[15px] text-text transition hover:bg-bg"
               selectedOptionClass="bg-bg"
@@ -297,8 +297,8 @@
               id="alert-city"
               bind:value={cityFilter}
               options={cityOptions}
-              placeholder=""
-              buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[15px] font-medium text-text"
+              placeholder="Select City"
+              buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[15px] font-medium text-muted"
               menuClass="absolute left-0 right-0 z-20 mt-2 rounded-[12px] border border-border bg-surface shadow-[0_18px_40px_rgba(15,23,42,0.14)]"
               optionClass="block w-full px-5 py-3 text-left text-[15px] text-text transition hover:bg-bg"
               selectedOptionClass="bg-bg"
@@ -312,7 +312,7 @@
                 id="alert-keyword"
                 bind:value={keyword}
                 class="h-[54px] w-full rounded-[12px] border border-border bg-surface px-[18px] pr-[48px] text-[15px] text-text outline-none placeholder:text-muted"
-                placeholder=""
+                placeholder="Search keyword"
                 onkeydown={(event) => {
                   if (event.key === 'Enter') runSearch();
                 }}
@@ -339,10 +339,10 @@
       <div class="border-t border-border px-[18px] py-[24px] sm:px-[24px] lg:px-[36px] lg:py-[28px]">
         {#if searched}
           <div class="block">
-            <div class="flex items-center gap-3">
+            <!-- <div class="flex items-center gap-3">
               <h2 class="text-[18px] font-bold text-text">Alerts</h2>
               <span class="text-[32px] font-semibold leading-none text-text">{totalRows}</span>
-            </div>
+            </div> -->
 
             <div class="mt-8 flex flex-col gap-[16px] xl:flex-row xl:items-end xl:justify-between">
               <div class="search-results-toolbar grid grid-cols-1 gap-[12px] sm:items-end">
@@ -350,7 +350,7 @@
                     <SelectField
                       bind:value={rowsPerPageValue}
                       options={pageSizeOptions}
-                      buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[15px] font-medium text-text"
+                      buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[15px] font-medium text-muted"
                       menuClass="absolute left-0 right-0 z-20 mt-2 rounded-[12px] border border-border bg-surface shadow-[0_18px_40px_rgba(15,23,42,0.14)]"
                       optionClass="block w-full px-5 py-3 text-left text-[15px] text-text transition hover:bg-bg"
                       selectedOptionClass="bg-bg"
@@ -367,7 +367,7 @@
                       bind:value={sortBy}
                       options={sortOptions}
                       placeholder="Sort by"
-                      buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[15px] font-medium text-text"
+                      buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[15px] font-medium text-muted"
                       menuClass="absolute left-0 right-0 z-20 mt-2 rounded-[12px] border border-border bg-surface shadow-[0_18px_40px_rgba(15,23,42,0.14)]"
                       optionClass="block w-full px-5 py-3 text-left text-[15px] text-text transition hover:bg-bg"
                       selectedOptionClass="bg-bg"

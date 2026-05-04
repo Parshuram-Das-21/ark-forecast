@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { listPendingApprovals } from '$lib/server/auth/approvalService';
 import { serviceRequestsService } from '$lib/server/services/serviceRequestsService';
 import { damageReportService } from '$lib/server/services/damageReportService';
+import { getPendingInviteRequestsCount } from '$lib/server/admin/inviteRequestService';
 
 const ADMIN_AUTH_FLOW_PATHS = [
   '/admin/login',
@@ -35,16 +36,19 @@ export const load = async ({ locals, url }) => {
     throw error(404, 'Not found');
   }
 
-  const [pending, allServiceRequests, allDamageRequests] = await Promise.all([
-    listPendingApprovals(),
-    serviceRequestsService.listAll(),
-    damageReportService.listAllRequests()
-  ]);
+  const [pending, allServiceRequests, allDamageRequests, pendingInviteRequests] =
+    await Promise.all([
+      listPendingApprovals(),
+      serviceRequestsService.listAll(),
+      damageReportService.listAllRequests(),
+      getPendingInviteRequestsCount()
+    ]);
 
   return {
     session: locals.session,
     pendingApprovalsCount: pending.length,
     pendingServiceRequestsCount: allServiceRequests.filter((r) => r.status === 'pending').length,
-    pendingDamageRequestsCount: allDamageRequests.filter((r) => r.status === 'pending').length
+    pendingDamageRequestsCount: allDamageRequests.filter((r) => r.status === 'pending').length,
+    pendingInviteRequestsCount: pendingInviteRequests
   };
 };

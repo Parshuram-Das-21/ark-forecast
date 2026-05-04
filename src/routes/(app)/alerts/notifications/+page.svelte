@@ -190,7 +190,7 @@
                 id="property-name"
                 bind:value={propertyFilter}
                 options={propertyOptions}
-                placeholder=""
+                placeholder="Select Property"
                 buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[16px] font-medium text-text"
                 menuClass="absolute left-0 right-0 z-20 mt-2 rounded-[12px] border border-border bg-surface shadow-[0_18px_40px_rgba(15,23,42,0.14)]"
                 optionClass="block w-full px-5 py-3 text-left text-[15px] text-text transition hover:bg-bg"
@@ -204,7 +204,7 @@
                 id="alert-type-filter"
                 bind:value={alertFilter}
                 options={alertOptions}
-                placeholder=""
+                placeholder="Select Alert"
                 buttonClass="relative inline-flex h-[54px] w-full items-center rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[16px] font-medium text-text"
                 menuClass="absolute left-0 right-0 z-20 mt-2 rounded-[12px] border border-border bg-surface shadow-[0_18px_40px_rgba(15,23,42,0.14)]"
                 optionClass="block w-full px-5 py-3 text-left text-[15px] text-text transition hover:bg-bg"

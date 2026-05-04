@@ -37,7 +37,8 @@
       label: 'Users',
       children: [
         { href: '/users/list', label: 'Users List' },
-        { href: '/users/add', label: 'Add User' }
+        { href: '/users/add', label: 'Invite User' },
+        { href: '/users/invite-requests', label: 'Invite Requests' }
       ]
     }
   ];

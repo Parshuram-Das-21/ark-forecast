@@ -4,21 +4,27 @@
   export let pendingApprovalsCount = 0;
   export let pendingServiceRequestsCount = 0;
   export let pendingDamageRequestsCount = 0;
+  export let pendingInviteRequestsCount = 0;
   export let onNavigate: (() => void) | undefined = undefined;
 
   interface NavItem {
     label: string;
     href: string;
     badge?: number;
+    excludes?: string[];
   }
 
-  $: currentPath = $page.url.pathname;
+  const isActive = (item: NavItem, path: string): boolean =>
+    path.startsWith(item.href) &&
+    !(item.excludes ?? []).some((e) => path.startsWith(e));
+
   $: navItems = [
     { label: 'Dashboard', href: '/admin/dashboard' },
     { label: 'Approvals', href: '/admin/approvals', badge: pendingApprovalsCount },
     { label: 'Requested Services', href: '/admin/service-requests', badge: pendingServiceRequestsCount },
     { label: 'Damage Reports', href: '/admin/damage-reports', badge: pendingDamageRequestsCount },
-    { label: 'Users', href: '/admin/users' },
+    { label: 'Invite Requests', href: '/admin/users/invite-requests', badge: pendingInviteRequestsCount },
+    { label: 'Users', href: '/admin/users', excludes: ['/admin/users/invite-requests'] },
     { label: 'Customers', href: '/admin/customers' },
     { label: 'Activity', href: '/admin/activity' },
     { label: 'Settings', href: '/admin/settings' },
@@ -43,7 +49,7 @@
             href={item.href}
             on:click={() => onNavigate?.()}
             class={`flex items-center justify-between rounded-[8px] px-3 py-2 text-sm transition-colors ${
-              $page.url.pathname.startsWith(item.href)
+              isActive(item, $page.url.pathname)
                 ? 'bg-white text-[#1b1a3a]'
                 : 'text-white hover:bg-white/10'
             }`}

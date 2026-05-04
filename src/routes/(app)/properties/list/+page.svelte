@@ -5,7 +5,7 @@
   export let data;
 
   const sortOptions = [
-    { value: 'risk', label: 'Sort by' },
+    { value: 'risk', label: 'Sort' },
     { value: 'name', label: 'Property Name' },
     { value: 'street', label: 'Street' },
     { value: 'city', label: 'City' },
@@ -212,7 +212,7 @@
           <SelectField
             bind:value={sortBy}
             options={sortOptions}
-            buttonClass="relative h-[54px] min-w-[170px] rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[16px] font-medium text-text xl:min-w-[172px]"
+            buttonClass="relative h-[54px] min-w-[170px] rounded-[12px] border border-border bg-surface px-[18px] pr-[46px] text-left text-[16px] font-medium text-muted xl:min-w-[172px]"
             menuClass="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-[14px] border border-border bg-surface shadow-[0_14px_30px_rgba(15,23,42,0.14)]"
             optionClass="block w-full px-4 py-3 text-left text-[15px] text-text transition hover:bg-bg"
             selectedOptionClass="bg-bg"
@@ -298,7 +298,7 @@
         <div>Actions</div>
       </div>
 
-      {#each paginatedProperties as property}
+      {#each paginatedProperties as property, index}
         <div class="grid-row border-b border-border text-muted">
           <div data-label="Property Name" class="property-name-cell">
             {#if property.imageUrl}
@@ -308,8 +308,13 @@
                 class="property-thumb property-thumb--image"
               />
             {:else}
-              <div class="property-thumb">
-                <div class="property-thumb__core"></div>
+              <div class={`flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${index % 2 === 0 ? 'from-blue-200 to-blue-400' : 'from-cyan-200 to-cyan-400'}`}>
+                <svg width="24" height="24" viewBox="0 0 32 32" class="text-black" xmlns="http://www.w3.org/2000/svg">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M17.0103 6.49653L9.01028 8.49653C8.41672 8.64492 8.00033 9.17823 8.00033 9.79006V26.667H18.667V13.3336V10.667V7.79006C18.667 6.92263 17.8518 6.28615 17.0103 6.49653ZM21.3337 13.3336V26.667H24.0003V14.667C24.0003 13.9306 23.4034 13.3336 22.667 13.3336H21.3337ZM26.667 29.3336H28.0003C28.7367 29.3336 29.3337 28.7367 29.3337 28.0003C29.3337 27.2639 28.7367 26.667 28.0003 26.667H26.667V14.667C26.667 12.4578 24.8761 10.667 22.667 10.667H21.3337V7.79006C21.3337 5.18777 18.8881 3.27834 16.3635 3.90949L8.36352 5.90949C6.58285 6.35465 5.33366 7.95459 5.33366 9.79006V26.667H4.00033C3.26395 26.667 2.66699 27.2639 2.66699 28.0003C2.66699 28.7367 3.26395 29.3336 4.00033 29.3336H5.33366H8.00033H18.667H21.3337H24.0003H26.667Z" fill="currentColor"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M10.667 22.6663C10.667 21.93 11.2639 21.333 12.0003 21.333H14.667C15.4034 21.333 16.0003 21.93 16.0003 22.6663C16.0003 23.4027 15.4034 23.9997 14.667 23.9997H12.0003C11.2639 23.9997 10.667 23.4027 10.667 22.6663Z" fill="currentColor"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M10.667 17.3333C10.667 16.597 11.2639 16 12.0003 16H14.667C15.4034 16 16.0003 16.597 16.0003 17.3333C16.0003 18.0697 15.4034 18.6667 14.667 18.6667H12.0003C11.2639 18.6667 10.667 18.0697 10.667 17.3333Z" fill="currentColor"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M10.667 12.0003C10.667 11.2639 11.2639 10.667 12.0003 10.667H14.667C15.4034 10.667 16.0003 11.2639 16.0003 12.0003C16.0003 12.7367 15.4034 13.3337 14.667 13.3337H12.0003C11.2639 13.3337 10.667 12.7367 10.667 12.0003Z" fill="currentColor"/>
+                </svg>
               </div>
             {/if}
             <div class="property-name-text font-semibold text-[#2876f6]">{property.name}</div>
