@@ -175,9 +175,7 @@
           <dd class="mt-0.5 text-text">{formatDate(data.detail.updatedAt)}</dd>
         </div>
       </dl>
-      <p class="mt-6 rounded-[10px] border border-border bg-bg px-4 py-3 text-xs text-muted">
-        Editing customer fields, suspending accounts, and managing approved domains land in <strong class="text-text">Week 5 — Settings</strong>.
-      </p>
+
     </section>
   {/if}
 

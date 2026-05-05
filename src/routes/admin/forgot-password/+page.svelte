@@ -33,7 +33,7 @@
       </p>
       <a
         href="/admin/login"
-        class="mt-6 inline-block rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-text"
+        class="mt-6 inline-block rounded-full border border-border bg-white px-5 py-2.5 text-sm font-semibold text-text"
       >
         Back to admin sign in
       </a>

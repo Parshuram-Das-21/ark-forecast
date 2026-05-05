@@ -1,4 +1,4 @@
-# Ark Dashboard — Demo Guide
+# Ark Dashboard — Demo Guide 
 
 **Date:** Today  
 **Base URL:** `http://localhost:5173`  

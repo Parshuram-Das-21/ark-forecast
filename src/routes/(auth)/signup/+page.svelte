@@ -304,7 +304,7 @@
         <button
           type="button"
           on:click={() => (step = 1)}
-          class="flex-1 rounded-full border border-border px-5 py-3 text-sm font-semibold text-text"
+          class="flex-1 rounded-full border border-border bg-white px-5 py-3 text-sm font-semibold text-text"
         >
           Back
         </button>

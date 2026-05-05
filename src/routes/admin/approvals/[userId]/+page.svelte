@@ -31,13 +31,14 @@
   let reMfaOpen = false;
   let reMfaError: string | undefined;
   let reMfaSubmitting = false;
+  let lastReMfaForm: typeof form = null;
 
   const formatDate = (s: string | null) => (s ? new Date(s).toLocaleString() : '—');
 
-  // When the server returns `needsReMfa`, open the modal and remember which
-  // action triggered the gate — we'll resubmit the form after the user
-  // verifies.
-  $: if (form?.needsReMfa && !reMfaOpen) {
+  // Open the modal only once per server response that sets needsReMfa.
+  // Comparing object identity ensures cancel doesn't reopen the same response.
+  $: if (form?.needsReMfa && form !== lastReMfaForm) {
+    lastReMfaForm = form;
     reMfaOpen = true;
   }
 
@@ -202,7 +203,7 @@
           <button
             type="button"
             on:click={() => (mode = 'idle')}
-            class="rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-text"
+            class="rounded-full border border-border bg-white px-5 py-2.5 text-sm font-semibold text-text"
           >
             Cancel
           </button>

@@ -66,7 +66,7 @@
   {/if}
 
   <div class="mt-8 flex items-center justify-center gap-3">
-    <a href="mailto:support@arkforecast.com" class="rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-text">
+    <a href="mailto:support@arkforecast.com" class="rounded-full border border-border bg-white px-5 py-2.5 text-sm font-semibold text-text">
       Contact support
     </a>
     <button

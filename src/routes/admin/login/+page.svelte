@@ -76,7 +76,7 @@
               </p>
             {/if}
             {#if data.resetOk}
-              <p class="mt-5 rounded-[12px] border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
+              <p class="mt-5 rounded-[12px] border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm font-medium text-[#166534]" role="status">
                 Password updated. Please sign in with your new password.
               </p>
             {/if}

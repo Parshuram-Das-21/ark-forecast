@@ -19,7 +19,7 @@
     <p class="mt-4 text-sm text-muted">
       If an account exists for <strong class="text-text">{form.email}</strong>, we've sent a reset link. The link expires in 15 minutes.
     </p>
-    <a href="/login" class="mt-6 inline-block rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-text">
+    <a href="/login" class="mt-6 inline-block rounded-full border border-border bg-white px-5 py-2.5 text-sm font-semibold text-text">
       Back to sign in
     </a>
   {:else}

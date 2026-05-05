@@ -51,7 +51,7 @@
           <button
             type="button"
             on:click={() => dispatch('cancel')}
-            class="flex-1 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-text"
+            class="flex-1 rounded-full border border-border bg-white px-5 py-2.5 text-sm font-semibold text-text hover:bg-bg"
             disabled={submitting}
           >
             Cancel

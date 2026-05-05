@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: ark-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_USER: arkuser
+      MYSQL_PASSWORD: arkpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - ark_db_data:/var/lib/mysql
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ark_db_data:

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { Cookies, RequestEvent } from '@sveltejs/kit';
 import type { RowDataPacket } from 'mysql2/promise';
 import { getArkDashboardPool } from '$lib/server/db/mysql';
+import { JOB_ROLE_LABELS } from '$lib/auth/validation';
 
 export const SESSION_COOKIE_NAME = 'ark_session';
 const SESSION_TTL_DAYS = 7;
@@ -122,6 +123,7 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
       firstName: string;
       lastName: string | null;
       title: string | null;
+      jobRole: string | null;
       avatarUrl: string | null;
       role: 'Admin' | 'Employee';
       mfaEnrolled: number;
@@ -142,6 +144,7 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
         u.first_name AS firstName,
         u.last_name AS lastName,
         u.title,
+        u.job_role AS jobRole,
         u.avatar_url AS avatarUrl,
         u.role,
         u.mfa_enrolled AS mfaEnrolled,
@@ -173,7 +176,7 @@ export const readUserSession = async (event: RequestEvent): Promise<AuthSessionU
     phone: row.phone ?? '',
     firstName: row.firstName,
     lastName: row.lastName ?? '',
-    title: row.title ?? 'Company Manager',
+    title: row.title ?? (row.jobRole ? (JOB_ROLE_LABELS[row.jobRole as keyof typeof JOB_ROLE_LABELS] ?? row.jobRole) : 'Company Manager'),
     avatarUrl: row.avatarUrl ?? '',
     role: row.role,
     mfaPassed: Boolean(row.mfaPassed),
