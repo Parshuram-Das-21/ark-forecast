@@ -36,7 +36,6 @@
 
   const normalizePaste = (raw: string): string => {
     let d = raw.replace(/\D/g, '');
-    // If they pasted a US number with a leading 1, drop it.
     if (d.length === 11 && d.startsWith('1')) d = d.slice(1);
     return d.slice(0, MAX_DIGITS);
   };
@@ -96,7 +95,7 @@
     <input type="hidden" {name} value={value} />
   </div>
   {#if hint && !error}
-    <p class="text-[11px] text-muted">{hint}</p>
+    <p class="text-[11px] text-text/70">{hint}</p>
   {/if}
   {#if error}
     <p class="text-xs text-danger">{error}</p>

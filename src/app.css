@@ -53,6 +53,13 @@
   --card-cyan: #19c5f4;
   --card-orange: #ff6736;
   --panel-dark: #2b3547;
+  --auth-panel-from: #0a2355;
+  --auth-panel-via: #1975ff;
+  --auth-panel-to: #00c3f9;
+  --auth-panel-glow-top: rgba(255, 255, 255, 0.4);
+  --auth-panel-glow-bottom: rgba(25, 117, 255, 0.8);
+  --admin-panel-from: #1a1a1a;
+  --admin-panel-to: #f15a27;
 }
 
 :root.dark {
@@ -77,6 +84,13 @@
   --card-cyan: #19c5f4;
   --card-orange: #ff6736;
   --panel-dark: #2a3547;
+  --auth-panel-from: #0a2355;
+  --auth-panel-via: #1975ff;
+  --auth-panel-to: #00c3f9;
+  --auth-panel-glow-top: rgba(255, 255, 255, 0.4);
+  --auth-panel-glow-bottom: rgba(25, 117, 255, 0.8);
+  --admin-panel-from: #1a1a1a;
+  --admin-panel-to: #f15a27;
 }
 
 html,

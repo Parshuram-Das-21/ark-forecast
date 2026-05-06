@@ -13,17 +13,17 @@
 
 <section>
   <p class="eyebrow">Reset password</p>
-  <h1 class="mt-2 font-display text-3xl font-semibold text-text">Forgot your password?</h1>
+  <h1 class="mt-2 font-display text-3xl font-semibold text-black">Forgot your password?</h1>
 
   {#if form?.sent}
-    <p class="mt-4 text-sm text-muted">
-      If an account exists for <strong class="text-text">{form.email}</strong>, we've sent a reset link. The link expires in 15 minutes.
+    <p class="mt-4 text-sm text-black/70">
+      If an account exists for <strong class="text-black">{form.email}</strong>, we've sent a reset link. The link expires in 15 minutes.
     </p>
-    <a href="/login" class="mt-6 inline-block rounded-full border border-border bg-white px-5 py-2.5 text-sm font-semibold text-text">
+    <a href="/login" class="mt-6 inline-block rounded-full border border-border bg-white px-5 py-2.5 text-sm font-semibold text-black">
       Back to sign in
     </a>
   {:else}
-    <p class="mt-2 text-sm text-muted">Enter your work email and we'll send a reset link.</p>
+    <p class="mt-2 text-sm text-black/70">Enter your work email and we'll send a reset link.</p>
     <form method="POST" class="mt-6 space-y-4" novalidate>
       <TextField
         name="email"
@@ -37,12 +37,13 @@
       <button
         type="submit"
         disabled={!email}
-        class="w-full rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        class="w-full rounded-full px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        style="background: linear-gradient(135deg, var(--auth-panel-from), var(--auth-panel-via));"
       >
         Send reset link
       </button>
     </form>
-    <p class="mt-6 text-sm text-muted">
+    <p class="mt-6 text-sm text-black/70">
       Remembered it?
       <a href="/login" class="font-semibold text-accent">Sign in</a>
     </p>

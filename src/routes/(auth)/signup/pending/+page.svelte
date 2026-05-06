@@ -72,7 +72,8 @@
     <button
       type="button"
       on:click={check}
-      class="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white"
+      class="rounded-full px-5 py-2.5 text-sm font-semibold text-white"
+      style="background: linear-gradient(135deg, var(--auth-panel-from), var(--auth-panel-via));"
     >
       Check status
     </button>

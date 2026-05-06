@@ -15,7 +15,7 @@
 </script>
 
 <div class="space-y-1.5">
-  <label for={id} class="text-xs font-medium text-text">{label}</label>
+  <label for={id} class="text-xs font-medium text-black">{label}</label>
   <input
     {id}
     {name}
@@ -30,11 +30,11 @@
     on:focus
     on:change
     on:keydown
-    class="w-full rounded-[12px] border border-border bg-surface-elevated px-3.5 py-2.5 text-sm outline-none ring-accent/30 focus:border-accent focus:ring-2"
+    class="w-full rounded-[12px] border border-border bg-white px-3.5 py-2.5 text-sm text-black outline-none ring-accent/30 focus:border-accent focus:ring-2"
     aria-invalid={Boolean(error)}
   />
   {#if hint && !error}
-    <p class="text-[11px] text-muted">{hint}</p>
+    <p class="text-[11px] text-text/70">{hint}</p>
   {/if}
   {#if error}
     <p class="text-xs text-danger">{error}</p>

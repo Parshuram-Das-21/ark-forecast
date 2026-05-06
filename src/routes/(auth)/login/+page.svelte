@@ -22,8 +22,8 @@
 
 <section>
   <p class="eyebrow">Welcome back</p>
-  <h1 class="mt-2 font-display text-3xl font-semibold text-text">Sign in to ArkForecast</h1>
-  <p class="mt-2 text-sm text-muted">Monitor your portfolio before the storm hits.</p>
+  <h1 class="mt-2 font-display text-3xl font-semibold text-black">Sign in to ArkForecast</h1>
+  <p class="mt-2 text-sm text-black/70">Monitor your portfolio before the storm hits.</p>
 
   {#if data.approved}
     <p class="mt-5 rounded-[12px] border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
@@ -66,7 +66,7 @@
     />
 
     <div class="flex items-center justify-between pt-1">
-      <label class="flex items-center gap-2 text-xs text-text">
+      <label class="flex items-center gap-2 text-xs text-black">
         <input
           type="checkbox"
           name="rememberMe"
@@ -80,7 +80,8 @@
 
     <button
       type="submit"
-      class="w-full rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+      class="w-full rounded-full px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+      style="background: linear-gradient(135deg, var(--auth-panel-from), var(--auth-panel-via));"
       disabled={!email || !password}
     >
       Sign in
@@ -93,7 +94,7 @@
     {/if}
   </form>
 
-  <p class="mt-6 text-sm text-muted">
+  <p class="mt-6 text-sm text-text">
     Don't have an account?
     <a href="/signup" class="font-semibold text-accent">Request access</a>
   </p>

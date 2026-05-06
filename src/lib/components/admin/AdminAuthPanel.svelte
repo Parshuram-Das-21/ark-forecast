@@ -14,40 +14,42 @@
 <div class="flex min-h-screen flex-col bg-bg">
   <div class="flex flex-1 flex-col lg:flex-row">
     <aside
-      class="relative hidden overflow-hidden bg-[#1b1a3a] p-10 text-white lg:flex lg:w-[42%] xl:w-2/5"
+      class="relative hidden overflow-hidden p-10 text-white shadow-2xl lg:flex lg:w-[42%] xl:w-2/5"
+      style="background: linear-gradient(135deg, var(--admin-panel-from), var(--admin-panel-to));"
       aria-hidden="false"
     >
+      <!-- Base glowing gradients -->
       <div
-        class="pointer-events-none absolute inset-0 opacity-80"
-        style="background-image: radial-gradient(120% 70% at 10% 10%, rgba(99, 102, 241, 0.45), transparent 60%), radial-gradient(80% 60% at 90% 90%, rgba(139, 92, 246, 0.30), transparent 60%);"
+        class="pointer-events-none absolute inset-0 opacity-40 mix-blend-overlay"
+        style="background-image: radial-gradient(120% 70% at 10% 10%, rgba(255,255,255,0.6), transparent 60%), radial-gradient(80% 60% at 90% 90%, rgba(255,255,255,0.4), transparent 60%);"
       ></div>
-      <div class="relative flex w-full flex-col">
-        <div class="flex items-center gap-2">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-white/15 font-display text-sm font-bold">A</span>
-          <span class="font-display text-lg font-semibold tracking-tight">ArkForecast</span>
-          <span class="ml-2 rounded-full border border-white/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em]">
-            Platform Admin
-          </span>
+
+      <div class="relative z-10 flex w-full flex-col">
+        <div class="flex items-center">
+          <img src="/ark-new-dark.svg" alt="ArkForecast" class="h-20 w-auto drop-shadow-xl" />
         </div>
-        <div class="mt-14 flex-1 flex-col justify-center">
-          <h2 class="mt-10 font-display text-3xl font-semibold leading-tight md:text-4xl">
+        <div class="mt-14 flex h-full flex-1 flex-col justify-between">
+          <div class="flex flex-col justify-center flex-1">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">ArkForecast</p>
+            <h2 class="mt-4 font-display text-3xl font-semibold leading-tight md:text-4xl">
             {heroHeading}
           </h2>
           <p class="mt-5 max-w-[460px] text-base leading-relaxed text-white/85">
             {heroBody}
           </p>
+          </div>
         </div>
       </div>
     </aside>
 
-    <main class="flex flex-1 flex-col">
+    <main class="flex flex-1 flex-col bg-[#fdfdfd]">
       <div class="flex flex-1 items-center justify-center px-6 py-10 md:px-12">
         <div class="w-full max-w-[480px]">
           <slot />
         </div>
       </div>
-      <footer class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs text-muted">
-        <a href="mailto:platform-support@arkforecast.com" class="hover:text-text">Platform Support</a>
+      <footer class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs text-black/70">
+        <a href="mailto:platform-support@arkforecast.com" class="hover:text-black">Platform Support</a>
         <span>ArkForecast · Platform Admin Console</span>
       </footer>
     </main>

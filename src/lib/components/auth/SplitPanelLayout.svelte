@@ -25,17 +25,24 @@
   <div class="flex flex-1 flex-col lg:flex-row">
     <!-- Left panel -->
     <aside
-      class="relative hidden overflow-hidden bg-[color:var(--panel-dark)] p-10 text-white lg:flex lg:w-[42%] xl:w-2/5"
+      class="relative hidden overflow-hidden p-10 text-white shadow-2xl lg:flex lg:w-[42%] xl:w-2/5"
+      style="background: linear-gradient(135deg, #0f172a, var(--auth-panel-from), var(--auth-panel-via));"
       aria-hidden="false"
     >
+      <!-- Base glowing gradients -->
       <div
-        class="pointer-events-none absolute inset-0 opacity-70"
-        style="background-image: radial-gradient(120% 70% at 10% 10%, rgba(44,125,247,0.35), transparent 60%), radial-gradient(80% 60% at 90% 90%, rgba(25,197,244,0.25), transparent 60%);"
+        class="pointer-events-none absolute inset-0 opacity-60 mix-blend-color-dodge"
+        style="background-image: radial-gradient(120% 70% at 10% 10%, var(--auth-panel-glow-top), transparent 60%), radial-gradient(80% 60% at 90% 90%, var(--auth-panel-glow-bottom), transparent 60%);"
       ></div>
-      <div class="relative flex w-full flex-col">
-        <div class="flex items-center gap-2">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-white/15 font-display text-sm font-bold">A</span>
-          <span class="font-display text-lg font-semibold tracking-tight">ArkForecast</span>
+
+      <!-- Floating abstract blur orbs -->
+      <div class="pointer-events-none absolute -left-20 top-1/4 h-80 w-80 rounded-full bg-[#1975ff] mix-blend-screen blur-[100px] opacity-40"></div>
+      <div class="pointer-events-none absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-cyan-300 mix-blend-screen blur-[120px] opacity-20"></div>
+
+      <!-- Content Container -->
+      <div class="relative z-10 flex w-full flex-col">
+        <div class="flex items-center">
+          <img src="/ark-new-dark.svg" alt="ArkForecast" class="h-20 w-auto drop-shadow-xl" />
         </div>
         <div class="mt-14 flex-1">
           <BrandCarousel {slides} />
@@ -44,7 +51,7 @@
     </aside>
 
     <!-- Right panel -->
-    <main class="flex flex-1 flex-col">
+    <main class="flex flex-1 flex-col bg-[#fdfdfd]">
       <div class="flex flex-1 items-center justify-center px-6 py-10 md:px-12">
         <div class="w-full max-w-[480px]">
           <slot />

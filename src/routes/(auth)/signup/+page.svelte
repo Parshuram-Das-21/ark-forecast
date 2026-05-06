@@ -159,9 +159,9 @@
 </svelte:head>
 
 <section>
-  <p class="eyebrow">Create account</p>
+  <p class="eyebrow text-text/70">Create account</p>
   <h1 class="mt-2 font-display text-3xl font-semibold text-text">Request access to ArkForecast</h1>
-  <p class="mt-2 text-sm text-muted">
+  <p class="mt-2 text-sm text-text/70">
     Step {step} of 2 · {step === 1 ? 'About you' : 'About your portfolio'}
   </p>
 
@@ -230,7 +230,7 @@
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle></svg>
                 {/if}
               </span>
-              <span class={rule.met ? 'text-text' : 'text-muted'}>{rule.label}</span>
+              <span class={rule.met ? 'text-text' : 'text-text/70'}>{rule.label}</span>
             </li>
           {/each}
         </ul>
@@ -248,7 +248,8 @@
         type="button"
         on:click={goStep2}
         disabled={!step1Ready}
-        class="mt-2 w-full rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        class="mt-2 w-full rounded-full px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        style="background: linear-gradient(135deg, var(--auth-panel-from), var(--auth-panel-via));"
       >
         Continue
       </button>
@@ -311,7 +312,8 @@
         <button
           type="submit"
           disabled={!step2Ready}
-          class="flex-[2] rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          class="flex-[2] rounded-full px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          style="background: linear-gradient(135deg, var(--auth-panel-from), var(--auth-panel-via));"
         >
           Create account
         </button>
@@ -325,7 +327,7 @@
     {/if}
   </form>
 
-  <p class="mt-6 text-sm text-muted">
+  <p class="mt-6 text-sm text-text">
     Already have an account?
     <a href="/login" class="font-semibold text-accent">Sign in</a>
   </p>
